@@ -17,7 +17,8 @@ class ScientificPage extends StatefulWidget {
   State<ScientificPage> createState() => _ScientificPageState();
 }
 
-class _ScientificPageState extends State<ScientificPage> with SingleTickerProviderStateMixin {
+class _ScientificPageState extends State<ScientificPage>
+    with SingleTickerProviderStateMixin {
   late final NodeEditorController c = NodeEditorController(
     canvasSettings: const CanvasSettings(
       gridStyle: GridStyle.lines,
@@ -76,9 +77,21 @@ class _ScientificPageState extends State<ScientificPage> with SingleTickerProvid
   }
 
   void _buildDemo() {
-    NodeInstance add(String type, double x, double y, {Map<String, Object?>? params, String? title}) =>
-        c.addNode(type, position: Offset(x, y), params: params, title: title, select: false);
-    void link(NodeInstance a, String ap, NodeInstance b, String bp) => c.connect(PortRef(a.id, ap), PortRef(b.id, bp));
+    NodeInstance add(
+      String type,
+      double x,
+      double y, {
+      Map<String, Object?>? params,
+      String? title,
+    }) => c.addNode(
+      type,
+      position: Offset(x, y),
+      params: params,
+      title: title,
+      select: false,
+    );
+    void link(NodeInstance a, String ap, NodeInstance b, String bp) =>
+        c.connect(PortRef(a.id, ap), PortRef(b.id, bp));
 
     final sine = add('sci.sine', 0, 0);
     final noise = add('sci.noise', 0, 200);
@@ -112,14 +125,18 @@ class _ScientificPageState extends State<ScientificPage> with SingleTickerProvid
     link(chirp, 'out', expr, 'a');
     link(expr, 'out', scope3, 'ch2');
     c.history.clear();
-    WidgetsBinding.instance.addPostFrameCallback((_) => c.fitView(animate: false));
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => c.fitView(animate: false),
+    );
   }
 
   void _onTrigger(NodeId node, String param) {
     final data = engine.csv[node.value];
     final messenger = ScaffoldMessenger.of(context);
     if (data == null) {
-      messenger.showSnackBar(const SnackBar(content: Text('Connect a signal to export.')));
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Connect a signal to export.')),
+      );
       return;
     }
     final name = c.graph.node(node)?.params['path'] as String? ?? 'signal.csv';
@@ -128,9 +145,17 @@ class _ScientificPageState extends State<ScientificPage> with SingleTickerProvid
       csv.writeln('${(i * SciEngine.dt).toStringAsFixed(5)},${data[i]}');
     }
     if (canUseBrowserFiles) {
-      downloadText(name.isEmpty ? 'signal.csv' : name, csv.toString(), mime: 'text/csv');
+      downloadText(
+        name.isEmpty ? 'signal.csv' : name,
+        csv.toString(),
+        mime: 'text/csv',
+      );
     } else {
-      messenger.showSnackBar(SnackBar(content: Text('${data.length} samples ready (download is web only).')));
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text('${data.length} samples ready (download is web only).'),
+        ),
+      );
     }
   }
 
@@ -148,10 +173,17 @@ class _ScientificPageState extends State<ScientificPage> with SingleTickerProvid
           listenable: engine,
           builder: (context, _) => Padding(
             padding: const EdgeInsets.only(right: 12),
-            child: Text('eval ${engine.lastRun.inMicroseconds / 1000} ms', style: Theme.of(context).textTheme.bodySmall),
+            child: Text(
+              'eval ${engine.lastRun.inMicroseconds / 1000} ms',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
           ),
         ),
-        FilledButton.icon(onPressed: _toggleLive, icon: Icon(_isLive ? Icons.pause : Icons.play_arrow), label: Text(_isLive ? 'Stop live' : 'Run live')),
+        FilledButton.icon(
+          onPressed: _toggleLive,
+          icon: Icon(_isLive ? Icons.pause : Icons.play_arrow),
+          label: Text(_isLive ? 'Stop live' : 'Run live'),
+        ),
       ],
     );
   }

@@ -27,7 +27,11 @@ class _VisionPageState extends State<VisionPage> {
       gridStyle: GridStyle.cross,
       gridSpacing: 20,
       snapToGrid: true,
-      defaultEdgeStyle: EdgeStyle(pathType: EdgePathType.smoothStep, width: 3, cornerRadius: 14),
+      defaultEdgeStyle: EdgeStyle(
+        pathType: EdgePathType.smoothStep,
+        width: 3,
+        cornerRadius: 14,
+      ),
     ),
   );
   late final VisionEngine engine = VisionEngine(c);
@@ -75,9 +79,21 @@ class _VisionPageState extends State<VisionPage> {
   }
 
   void _buildDemo() {
-    NodeInstance add(String type, double x, double y, {Map<String, Object?>? params, String? title}) =>
-        c.addNode(type, position: Offset(x, y), params: params, title: title, select: false);
-    void link(NodeInstance a, String ap, NodeInstance b, String bp) => c.connect(PortRef(a.id, ap), PortRef(b.id, bp));
+    NodeInstance add(
+      String type,
+      double x,
+      double y, {
+      Map<String, Object?>? params,
+      String? title,
+    }) => c.addNode(
+      type,
+      position: Offset(x, y),
+      params: params,
+      title: title,
+      select: false,
+    );
+    void link(NodeInstance a, String ap, NodeInstance b, String bp) =>
+        c.connect(PortRef(a.id, ap), PortRef(b.id, bp));
 
     final cam = add('vis.camera', 0, 0);
     final gray = add('vis.gray', 300, 20);
@@ -110,7 +126,9 @@ class _VisionPageState extends State<VisionPage> {
     link(lut, 'out', conv, 'in');
     link(conv, 'out', display2, 'in');
     c.history.clear();
-    WidgetsBinding.instance.addPostFrameCallback((_) => c.fitView(animate: false));
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => c.fitView(animate: false),
+    );
   }
 
   Future<ImageRef?> _pickImage(BuildContext context, ImageParam param) async {
@@ -135,7 +153,12 @@ class _VisionPageState extends State<VisionPage> {
               onPressed: () => Navigator.pop(context, e.value),
               child: Row(
                 children: [
-                  Image.memory(e.value.bytes!, width: 64, height: 48, fit: BoxFit.cover),
+                  Image.memory(
+                    e.value.bytes!,
+                    width: 64,
+                    height: 48,
+                    fit: BoxFit.cover,
+                  ),
                   const SizedBox(width: 12),
                   Text(e.key),
                 ],
@@ -149,7 +172,13 @@ class _VisionPageState extends State<VisionPage> {
                   Navigator.pop(context, ImageRef(bytes: f.$2, name: f.$1));
                 }
               },
-              child: const Row(children: [Icon(Icons.upload_file, size: 40), SizedBox(width: 12), Text('Upload a PNG / JPEG…')]),
+              child: const Row(
+                children: [
+                  Icon(Icons.upload_file, size: 40),
+                  SizedBox(width: 12),
+                  Text('Upload a PNG / JPEG…'),
+                ],
+              ),
             ),
         ],
       ),
@@ -170,7 +199,10 @@ class _VisionPageState extends State<VisionPage> {
           listenable: engine,
           builder: (context, _) => Padding(
             padding: const EdgeInsets.only(right: 12),
-            child: Text('pipeline ${(engine.lastRun.inMicroseconds / 1000).toStringAsFixed(1)} ms', style: Theme.of(context).textTheme.bodySmall),
+            child: Text(
+              'pipeline ${(engine.lastRun.inMicroseconds / 1000).toStringAsFixed(1)} ms',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
           ),
         ),
         FilledButton.icon(

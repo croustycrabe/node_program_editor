@@ -31,10 +31,18 @@ enum NodePaletteLayout {
 }
 
 /// Builds a palette item.
-typedef PaletteItemBuilder = Widget Function(BuildContext context, NodeDefinition definition);
+typedef PaletteItemBuilder = Widget Function(
+  BuildContext context,
+  NodeDefinition definition,
+);
 
 /// Builds a palette category header.
-typedef PaletteHeaderBuilder = Widget Function(BuildContext context, String category, int count, bool expanded);
+typedef PaletteHeaderBuilder = Widget Function(
+  BuildContext context,
+  String category,
+  int count,
+  bool expanded,
+);
 
 /// The node menu: every registered definition grouped by category, with
 /// search, category / port-type filters, and click and / or drag & drop
@@ -137,7 +145,10 @@ class _NodePaletteState extends State<NodePalette> {
   Widget build(BuildContext context) {
     final theme = widget.theme ?? NodeEditorThemeData.of(context);
     return ListenableBuilder(
-      listenable: Listenable.merge([widget.controller.registry, widget.controller.scopeListenable]),
+      listenable: Listenable.merge([
+        widget.controller.registry,
+        widget.controller.scopeListenable,
+      ]),
       builder: (context, _) {
         final registry = widget.controller.registry;
         final q = _search.text.trim().toLowerCase();
@@ -148,7 +159,8 @@ class _NodePaletteState extends State<NodePalette> {
           if (!widget.controller.canInsertType(d.type)) continue;
           if (widget.filter != null && !widget.filter!(d)) continue;
           if (_category != null && d.category != _category) continue;
-          if (_portType != null && !d.ports.any((p) => p.type.name == _portType)) {
+          if (_portType != null &&
+              !d.ports.any((p) => p.type.name == _portType)) {
             continue;
           }
           final s = _score(d, q);
@@ -159,7 +171,12 @@ class _NodePaletteState extends State<NodePalette> {
         for (final (d, _) in scored) {
           (byCategory[d.category] ??= []).add(d);
         }
-        final order = [...?widget.categoryOrder?.where(byCategory.containsKey), ...byCategory.keys.where((k) => !(widget.categoryOrder?.contains(k) ?? false))];
+        final order = [
+          ...?widget.categoryOrder?.where(byCategory.containsKey),
+          ...byCategory.keys.where(
+            (k) => !(widget.categoryOrder?.contains(k) ?? false),
+          ),
+        ];
         final allCategories = [
           for (final c in registry.categories)
             if (!c.startsWith('__')) c,
@@ -183,7 +200,11 @@ class _NodePaletteState extends State<NodePalette> {
                     padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
                     child: Text(
                       widget.title!,
-                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: theme.panelForeground),
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: theme.panelForeground,
+                      ),
                     ),
                   ),
                 if (widget.showSearch)
@@ -199,8 +220,15 @@ class _NodePaletteState extends State<NodePalette> {
                         prefixIcon: const Icon(Icons.search, size: 18),
                         suffixIcon: _search.text.isEmpty
                             ? null
-                            : IconButton(iconSize: 16, icon: const Icon(Icons.clear), onPressed: () => setState(() => _search.clear())),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                            : IconButton(
+                                iconSize: 16,
+                                icon: const Icon(Icons.clear),
+                                onPressed: () =>
+                                    setState(() => _search.clear()),
+                              ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
                       ),
                     ),
                   ),
@@ -216,9 +244,13 @@ class _NodePaletteState extends State<NodePalette> {
                             padding: const EdgeInsets.only(right: 4),
                             child: FilterChip(
                               visualDensity: VisualDensity.compact,
-                              label: Text(c, style: const TextStyle(fontSize: 11)),
+                              label: Text(
+                                c,
+                                style: const TextStyle(fontSize: 11),
+                              ),
                               selected: _category == c,
-                              onSelected: (on) => setState(() => _category = on ? c : null),
+                              onSelected: (on) =>
+                                  setState(() => _category = on ? c : null),
                             ),
                           ),
                       ],
@@ -231,9 +263,18 @@ class _NodePaletteState extends State<NodePalette> {
                       value: _portType,
                       isExpanded: true,
                       isDense: true,
-                      hint: const Text('Any port type', style: TextStyle(fontSize: 12)),
+                      hint: const Text(
+                        'Any port type',
+                        style: TextStyle(fontSize: 12),
+                      ),
                       items: [
-                        const DropdownMenuItem(value: null, child: Text('Any port type', style: TextStyle(fontSize: 12))),
+                        const DropdownMenuItem(
+                          value: null,
+                          child: Text(
+                            'Any port type',
+                            style: TextStyle(fontSize: 12),
+                          ),
+                        ),
                         for (final t in portTypes)
                           DropdownMenuItem(
                             value: t,
@@ -242,7 +283,10 @@ class _NodePaletteState extends State<NodePalette> {
                                 Container(
                                   width: 10,
                                   height: 10,
-                                  decoration: BoxDecoration(color: registry.portType(t).color, shape: BoxShape.circle),
+                                  decoration: BoxDecoration(
+                                    color: registry.portType(t).color,
+                                    shape: BoxShape.circle,
+                                  ),
                                 ),
                                 const SizedBox(width: 6),
                                 Text(t, style: const TextStyle(fontSize: 12)),
@@ -261,8 +305,15 @@ class _NodePaletteState extends State<NodePalette> {
                           padding: const EdgeInsets.only(bottom: 12),
                           children: [
                             for (final cat in order) ...[
-                              _header(context, theme, cat, byCategory[cat]!.length, q.isNotEmpty),
-                              if (!_collapsed.contains(cat) || q.isNotEmpty) _items(context, theme, byCategory[cat]!),
+                              _header(
+                                context,
+                                theme,
+                                cat,
+                                byCategory[cat]!.length,
+                                q.isNotEmpty,
+                              ),
+                              if (!_collapsed.contains(cat) || q.isNotEmpty)
+                                _items(context, theme, byCategory[cat]!),
                             ],
                           ],
                         ),
@@ -275,7 +326,13 @@ class _NodePaletteState extends State<NodePalette> {
     );
   }
 
-  Widget _header(BuildContext context, NodeEditorThemeData theme, String cat, int count, bool searching) {
+  Widget _header(
+    BuildContext context,
+    NodeEditorThemeData theme,
+    String cat,
+    int count,
+    bool searching,
+  ) {
     final expanded = searching || !_collapsed.contains(cat);
     final child =
         widget.headerBuilder?.call(context, cat, count, expanded) ??
@@ -283,25 +340,57 @@ class _NodePaletteState extends State<NodePalette> {
           padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
           child: Row(
             children: [
-              Icon(expanded ? Icons.expand_more : Icons.chevron_right, size: 18, color: theme.panelForeground),
+              Icon(
+                expanded ? Icons.expand_more : Icons.chevron_right,
+                size: 18,
+                color: theme.panelForeground,
+              ),
               const SizedBox(width: 4),
               Expanded(
                 child: Text(
                   cat.toUpperCase(),
-                  style: TextStyle(fontSize: 11, letterSpacing: 0.8, fontWeight: FontWeight.w600, color: theme.panelForeground.withValues(alpha: 0.7)),
+                  style: TextStyle(
+                    fontSize: 11,
+                    letterSpacing: 0.8,
+                    fontWeight: FontWeight.w600,
+                    color: theme.panelForeground.withValues(alpha: 0.7),
+                  ),
                 ),
               ),
-              Text('$count', style: TextStyle(fontSize: 11, color: theme.panelForeground.withValues(alpha: 0.5))),
+              Text(
+                '$count',
+                style: TextStyle(
+                  fontSize: 11,
+                  color: theme.panelForeground.withValues(alpha: 0.5),
+                ),
+              ),
             ],
           ),
         );
-    return InkWell(onTap: searching ? null : () => setState(() => _collapsed.contains(cat) ? _collapsed.remove(cat) : _collapsed.add(cat)), child: child);
+    return InkWell(
+      onTap: searching
+          ? null
+          : () => setState(
+              () => _collapsed.contains(cat)
+                  ? _collapsed.remove(cat)
+                  : _collapsed.add(cat),
+            ),
+      child: child,
+    );
   }
 
-  Widget _items(BuildContext context, NodeEditorThemeData theme, List<NodeDefinition> defs) {
+  Widget _items(
+    BuildContext context,
+    NodeEditorThemeData theme,
+    List<NodeDefinition> defs,
+  ) {
     switch (widget.layout) {
       case NodePaletteLayout.list:
-        return Column(children: [for (final d in defs) _wrap(context, theme, d, _listTile(theme, d))]);
+        return Column(
+          children: [
+            for (final d in defs) _wrap(context, theme, d, _listTile(theme, d)),
+          ],
+        );
       case NodePaletteLayout.grid:
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -312,7 +401,13 @@ class _NodePaletteState extends State<NodePalette> {
               return Wrap(
                 spacing: 6,
                 runSpacing: 6,
-                children: [for (final d in defs) SizedBox(width: w, child: _wrap(context, theme, d, _gridCard(theme, d)))],
+                children: [
+                  for (final d in defs)
+                    SizedBox(
+                      width: w,
+                      child: _wrap(context, theme, d, _gridCard(theme, d)),
+                    ),
+                ],
               );
             },
           ),
@@ -320,12 +415,19 @@ class _NodePaletteState extends State<NodePalette> {
       case NodePaletteLayout.compact:
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8),
-          child: Wrap(spacing: 4, runSpacing: 4, children: [for (final d in defs) _wrap(context, theme, d, _chip(theme, d))]),
+          child: Wrap(
+            spacing: 4,
+            runSpacing: 4,
+            children: [
+              for (final d in defs) _wrap(context, theme, d, _chip(theme, d)),
+            ],
+          ),
         );
     }
   }
 
-  Color _color(NodeEditorThemeData theme, NodeDefinition d) => d.style?.headerColor ?? theme.nodeHeaderColor;
+  Color _color(NodeEditorThemeData theme, NodeDefinition d) =>
+      d.style?.headerColor ?? theme.nodeHeaderColor;
 
   Widget _listTile(NodeEditorThemeData theme, NodeDefinition d) => Padding(
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -340,8 +442,15 @@ class _NodePaletteState extends State<NodePalette> {
           Container(
             width: 28,
             height: 28,
-            decoration: BoxDecoration(color: _color(theme, d), borderRadius: BorderRadius.circular(6)),
-            child: Icon(d.icon ?? Icons.widgets_outlined, size: 16, color: Colors.white),
+            decoration: BoxDecoration(
+              color: _color(theme, d),
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: Icon(
+              d.icon ?? Icons.widgets_outlined,
+              size: 16,
+              color: Colors.white,
+            ),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -359,7 +468,10 @@ class _NodePaletteState extends State<NodePalette> {
                     d.description!,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 11, color: theme.panelForeground.withValues(alpha: 0.6)),
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: theme.panelForeground.withValues(alpha: 0.6),
+                    ),
                   ),
               ],
             ),
@@ -378,7 +490,12 @@ class _NodePaletteState extends State<NodePalette> {
           width: 6,
           height: 6,
           margin: const EdgeInsets.only(left: 2),
-          decoration: BoxDecoration(color: p.type.color, shape: p.direction == PortDirection.input ? BoxShape.circle : BoxShape.rectangle),
+          decoration: BoxDecoration(
+            color: p.type.color,
+            shape: p.direction == PortDirection.input
+                ? BoxShape.circle
+                : BoxShape.rectangle,
+          ),
         ),
     ],
   );
@@ -395,7 +512,13 @@ class _NodePaletteState extends State<NodePalette> {
       children: [
         Icon(d.icon ?? Icons.widgets_outlined, color: _color(theme, d)),
         const SizedBox(height: 6),
-        Text(d.title, maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11)),
+        Text(
+          d.title,
+          maxLines: 2,
+          textAlign: TextAlign.center,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontSize: 11),
+        ),
       ],
     ),
   );
@@ -410,7 +533,12 @@ class _NodePaletteState extends State<NodePalette> {
     child: Text(d.title, style: const TextStyle(fontSize: 11)),
   );
 
-  Widget _wrap(BuildContext context, NodeEditorThemeData theme, NodeDefinition d, Widget fallback) {
+  Widget _wrap(
+    BuildContext context,
+    NodeEditorThemeData theme,
+    NodeDefinition d,
+    Widget fallback,
+  ) {
     final child = widget.itemBuilder?.call(context, d) ?? fallback;
     final clickable = widget.mode != NodePaletteMode.drag;
     final draggable = widget.mode != NodePaletteMode.click;
@@ -418,7 +546,11 @@ class _NodePaletteState extends State<NodePalette> {
       cursor: draggable ? SystemMouseCursors.grab : SystemMouseCursors.click,
       child: GestureDetector(
         onTap: clickable ? () => _add(d) : null,
-        child: Tooltip(message: d.description ?? d.title, waitDuration: const Duration(milliseconds: 700), child: child),
+        child: Tooltip(
+          message: d.description ?? d.title,
+          waitDuration: const Duration(milliseconds: 700),
+          child: child,
+        ),
       ),
     );
     if (draggable) {
@@ -459,10 +591,15 @@ class _DragFeedback extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 10),
             child: Row(
               children: [
-                if (definition.icon != null) Icon(definition.icon, size: 16, color: Colors.white),
+                if (definition.icon != null)
+                  Icon(definition.icon, size: 16, color: Colors.white),
                 const SizedBox(width: 6),
                 Expanded(
-                  child: Text(definition.title, overflow: TextOverflow.ellipsis, style: theme.titleStyle),
+                  child: Text(
+                    definition.title,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.titleStyle,
+                  ),
                 ),
               ],
             ),

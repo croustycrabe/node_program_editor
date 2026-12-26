@@ -11,7 +11,12 @@ import 'theme.dart';
 /// A custom action of the node menu.
 class NodeMenuAction {
   /// Creates an action.
-  const NodeMenuAction({required this.icon, required this.label, required this.onSelected, this.isVisible});
+  const NodeMenuAction({
+    required this.icon,
+    required this.label,
+    required this.onSelected,
+    this.isVisible,
+  });
 
   /// Icon.
   final IconData icon;
@@ -20,7 +25,8 @@ class NodeMenuAction {
   final String label;
 
   /// Called with the controller and the node.
-  final void Function(NodeEditorController controller, NodeInstance node) onSelected;
+  final void Function(NodeEditorController controller, NodeInstance node)
+  onSelected;
 
   /// Whether the action applies to a node (default: always).
   final bool Function(NodeInstance node)? isVisible;
@@ -29,7 +35,12 @@ class NodeMenuAction {
 /// A custom action of the edge menu.
 class EdgeMenuAction {
   /// Creates an action.
-  const EdgeMenuAction({required this.icon, required this.label, required this.onSelected, this.isVisible});
+  const EdgeMenuAction({
+    required this.icon,
+    required this.label,
+    required this.onSelected,
+    this.isVisible,
+  });
 
   /// Icon.
   final IconData icon;
@@ -45,7 +56,13 @@ class EdgeMenuAction {
 }
 
 class _Item {
-  const _Item(this.icon, this.label, this.onTap, {this.destructive = false, this.enabled = true});
+  const _Item(
+    this.icon,
+    this.label,
+    this.onTap, {
+    this.destructive = false,
+    this.enabled = true,
+  });
   final IconData icon;
   final String label;
   final VoidCallback onTap;
@@ -53,36 +70,77 @@ class _Item {
   final bool enabled;
 }
 
-List<_Item> _nodeItems(NodeEditorController c, NodeInstance node, List<NodeMenuAction> extra) {
+List<_Item> _nodeItems(
+  NodeEditorController c,
+  NodeInstance node,
+  List<NodeMenuAction> extra,
+) {
   final cfg = c.config;
   final isSuper = node.definition is SuperNodeNodeDefinition;
   final multi = c.selection.value.nodes.length > 1;
   return [
     _Item(Icons.tune, 'Edit', () => c.editNodeHandler?.call(node.id)),
-    if (isSuper) _Item(Icons.login, 'Open function', () => c.enterSuperNode(node.id)),
+    if (isSuper)
+      _Item(Icons.login, 'Open function', () => c.enterSuperNode(node.id)),
     if (node.definition.copyable) _Item(Icons.copy, 'Copy', c.copySelection),
-    if (node.definition.copyable) _Item(Icons.control_point_duplicate, 'Duplicate', c.duplicateSelection),
-    _Item(node.locked ? Icons.lock_open : Icons.lock_outline, node.locked ? 'Unlock' : 'Lock', c.toggleLockSelection),
-    if (multi) _Item(Icons.account_tree_outlined, 'Group into function', () => c.groupSelection()),
+    if (node.definition.copyable)
+      _Item(Icons.control_point_duplicate, 'Duplicate', c.duplicateSelection),
+    _Item(
+      node.locked ? Icons.lock_open : Icons.lock_outline,
+      node.locked ? 'Unlock' : 'Lock',
+      c.toggleLockSelection,
+    ),
+    if (multi)
+      _Item(
+        Icons.account_tree_outlined,
+        'Group into function',
+        () => c.groupSelection(),
+      ),
     if (isSuper) _Item(Icons.call_split, 'Ungroup', c.ungroupSelection),
-    if (isSuper) _Item(Icons.fork_right, 'Make unique copy', () => c.superNodes.detach(c, node.id)),
+    if (isSuper)
+      _Item(
+        Icons.fork_right,
+        'Make unique copy',
+        () => c.superNodes.detach(c, node.id),
+      ),
     for (final a in extra)
-      if (a.isVisible?.call(node) ?? true) _Item(a.icon, a.label, () => a.onSelected(c, node)),
-    if (cfg.deletable && node.definition.deletable && !node.locked) _Item(Icons.delete_outline, 'Delete', c.deleteSelection, destructive: true),
+      if (a.isVisible?.call(node) ?? true)
+        _Item(a.icon, a.label, () => a.onSelected(c, node)),
+    if (cfg.deletable && node.definition.deletable && !node.locked)
+      _Item(
+        Icons.delete_outline,
+        'Delete',
+        c.deleteSelection,
+        destructive: true,
+      ),
   ];
 }
 
-List<_Item> _edgeItems(NodeEditorController c, Edge edge, List<EdgeMenuAction> extra) {
+List<_Item> _edgeItems(
+  NodeEditorController c,
+  Edge edge,
+  List<EdgeMenuAction> extra,
+) {
   return [
     _Item(Icons.tune, 'Edit link', () => c.editEdgeHandler?.call(edge.id)),
     _Item(
       edge.style.animated ? Icons.motion_photos_off : Icons.animation,
       edge.style.animated ? 'Stop animation' : 'Animate',
-      () => c.updateEdge(edge.id, (e) => e.copyWith(style: e.style.copyWith(animated: !e.style.animated))),
+      () => c.updateEdge(
+        edge.id,
+        (e) => e.copyWith(style: e.style.copyWith(animated: !e.style.animated)),
+      ),
     ),
     for (final a in extra)
-      if (a.isVisible?.call(edge) ?? true) _Item(a.icon, a.label, () => a.onSelected(c, edge)),
-    if (c.config.deletable) _Item(Icons.delete_outline, 'Delete link', () => c.remove(edges: [edge.id]), destructive: true),
+      if (a.isVisible?.call(edge) ?? true)
+        _Item(a.icon, a.label, () => a.onSelected(c, edge)),
+    if (c.config.deletable)
+      _Item(
+        Icons.delete_outline,
+        'Delete link',
+        () => c.remove(edges: [edge.id]),
+        destructive: true,
+      ),
   ];
 }
 
@@ -111,7 +169,9 @@ class _MenuBar extends StatelessWidget {
                 tooltip: i.label,
                 visualDensity: VisualDensity.compact,
                 iconSize: 18,
-                color: i.destructive ? theme.invalidTargetColor : theme.panelForeground,
+                color: i.destructive
+                    ? theme.invalidTargetColor
+                    : theme.panelForeground,
                 icon: Icon(i.icon),
                 onPressed: i.onTap,
               ),
@@ -125,7 +185,11 @@ class _MenuBar extends StatelessWidget {
 /// Floating menu above the selected node (delete, copy, lock, edit...).
 class NodeMenuOverlay extends StatelessWidget {
   /// Creates the overlay.
-  const NodeMenuOverlay({super.key, required this.controller, this.extraActions = const []});
+  const NodeMenuOverlay({
+    super.key,
+    required this.controller,
+    this.extraActions = const [],
+  });
 
   /// Controller.
   final NodeEditorController controller;
@@ -140,18 +204,28 @@ class NodeMenuOverlay extends StatelessWidget {
       valueListenable: c.menuNode,
       builder: (context, id, _) {
         final node = id == null ? null : c.graph.node(id);
-        if (node == null || !(node.definition.showMenu ?? c.config.showNodeMenu)) {
+        if (node == null ||
+            !(node.definition.showMenu ?? c.config.showNodeMenu)) {
           return const SizedBox.shrink();
         }
         final theme = NodeEditorScope.of(context).theme;
         return ListenableBuilder(
-          listenable: Listenable.merge([c.viewport, c.nodePositionListenable(node.id), c.nodeListenable(node.id), c.connectionDraft]),
+          listenable: Listenable.merge([
+            c.viewport,
+            c.nodePositionListenable(node.id),
+            c.nodeListenable(node.id),
+            c.connectionDraft,
+          ]),
           builder: (context, _) {
             final v = c.viewport.value;
-            if (v.zoom < c.config.lodThreshold || c.connectionDraft.value != null || !c.graph.containsNode(node.id)) {
+            if (v.zoom < c.config.lodThreshold ||
+                c.connectionDraft.value != null ||
+                !c.graph.containsNode(node.id)) {
               return const SizedBox.shrink();
             }
-            final anchor = v.toScreen(Offset(node.rect.center.dx, node.rect.top));
+            final anchor = v.toScreen(
+              Offset(node.rect.center.dx, node.rect.top),
+            );
             return Stack(
               children: [
                 Positioned(
@@ -159,7 +233,10 @@ class NodeMenuOverlay extends StatelessWidget {
                   top: anchor.dy - 52,
                   child: FractionalTranslation(
                     translation: const Offset(-0.5, 0),
-                    child: _MenuBar(items: _nodeItems(c, node, extraActions), theme: theme),
+                    child: _MenuBar(
+                      items: _nodeItems(c, node, extraActions),
+                      theme: theme,
+                    ),
                   ),
                 ),
               ],
@@ -174,7 +251,11 @@ class NodeMenuOverlay extends StatelessWidget {
 /// Floating menu at the tap position of the selected edge.
 class EdgeMenuOverlay extends StatelessWidget {
   /// Creates the overlay.
-  const EdgeMenuOverlay({super.key, required this.controller, this.extraActions = const []});
+  const EdgeMenuOverlay({
+    super.key,
+    required this.controller,
+    this.extraActions = const [],
+  });
 
   /// Controller.
   final NodeEditorController controller;
@@ -204,7 +285,10 @@ class EdgeMenuOverlay extends StatelessWidget {
                   top: p.dy - 52,
                   child: FractionalTranslation(
                     translation: const Offset(-0.5, 0),
-                    child: _MenuBar(items: _edgeItems(c, edge, extraActions), theme: theme),
+                    child: _MenuBar(
+                      items: _edgeItems(c, edge, extraActions),
+                      theme: theme,
+                    ),
                   ),
                 ),
               ],
@@ -216,12 +300,21 @@ class EdgeMenuOverlay extends StatelessWidget {
   }
 }
 
-Future<void> _showItems(BuildContext context, Offset global, List<_Item> items) async {
+Future<void> _showItems(
+  BuildContext context,
+  Offset global,
+  List<_Item> items,
+) async {
   final overlay = Overlay.of(context).context.findRenderObject() as RenderBox;
   final local = overlay.globalToLocal(global);
   final selected = await showMenu<_Item>(
     context: context,
-    position: RelativeRect.fromLTRB(local.dx, local.dy, overlay.size.width - local.dx, overlay.size.height - local.dy),
+    position: RelativeRect.fromLTRB(
+      local.dx,
+      local.dy,
+      overlay.size.width - local.dx,
+      overlay.size.height - local.dy,
+    ),
     items: [
       for (final i in items)
         PopupMenuItem(
@@ -230,7 +323,13 @@ Future<void> _showItems(BuildContext context, Offset global, List<_Item> items) 
           height: 36,
           child: Row(
             children: [
-              Icon(i.icon, size: 18, color: i.destructive ? Theme.of(context).colorScheme.error : null),
+              Icon(
+                i.icon,
+                size: 18,
+                color: i.destructive
+                    ? Theme.of(context).colorScheme.error
+                    : null,
+              ),
               const SizedBox(width: 10),
               Text(i.label),
             ],
@@ -270,7 +369,14 @@ Future<void> showEdgeContextMenu(
 /// An entry of the canvas context menu (right click on empty canvas).
 class CanvasMenuAction {
   /// Creates an action.
-  const CanvasMenuAction({required this.icon, required this.label, required this.onSelected, this.isVisible, this.isEnabled, this.destructive = false});
+  const CanvasMenuAction({
+    required this.icon,
+    required this.label,
+    required this.onSelected,
+    this.isVisible,
+    this.isEnabled,
+    this.destructive = false,
+  });
 
   /// Icon.
   final IconData icon;
@@ -280,7 +386,12 @@ class CanvasMenuAction {
 
   /// Called with the canvas context, the controller and the clicked canvas
   /// position.
-  final void Function(BuildContext context, NodeEditorController controller, Offset canvasPosition) onSelected;
+  final void Function(
+    BuildContext context,
+    NodeEditorController controller,
+    Offset canvasPosition,
+  )
+  onSelected;
 
   /// Whether the action is listed (default: always).
   final bool Function(NodeEditorController controller)? isVisible;
@@ -335,7 +446,12 @@ class CanvasMenuAction {
   );
 
   /// "Undo".
-  static final undo = CanvasMenuAction(icon: Icons.undo, label: 'Undo', isEnabled: (c) => c.history.canUndo, onSelected: (context, c, pos) => c.undo());
+  static final undo = CanvasMenuAction(
+    icon: Icons.undo,
+    label: 'Undo',
+    isEnabled: (c) => c.history.canUndo,
+    onSelected: (context, c, pos) => c.undo(),
+  );
 
   /// "Leave function" (only inside a super node).
   static final exitFunction = CanvasMenuAction(
@@ -346,7 +462,15 @@ class CanvasMenuAction {
   );
 
   /// The default menu.
-  static List<CanvasMenuAction> get defaults => [addNode, paste, selectAll, fitView, autoLayout, undo, exitFunction];
+  static List<CanvasMenuAction> get defaults => [
+    addNode,
+    paste,
+    selectAll,
+    fitView,
+    autoLayout,
+    undo,
+    exitFunction,
+  ];
 }
 
 /// Shows the canvas context menu at [global] with [actions].
@@ -374,10 +498,15 @@ Future<void> showCanvasContextMenu(
 
 /// Searchable list of node types; the chosen node is added with its
 /// top-left corner at [canvasPosition].
-Future<void> showQuickAddDialog(BuildContext context, NodeEditorController controller, Offset canvasPosition) {
+Future<void> showQuickAddDialog(
+  BuildContext context,
+  NodeEditorController controller,
+  Offset canvasPosition,
+) {
   return showDialog<void>(
     context: context,
-    builder: (context) => _QuickAddDialog(controller: controller, position: canvasPosition),
+    builder: (context) =>
+        _QuickAddDialog(controller: controller, position: canvasPosition),
   );
 }
 
@@ -401,7 +530,10 @@ class _QuickAddDialogState extends State<_QuickAddDialog> {
       for (final d in c.registry.definitions)
         if (!d.category.startsWith('__') &&
             c.canInsertType(d.type) &&
-            (q.isEmpty || d.title.toLowerCase().contains(q) || d.category.toLowerCase().contains(q) || d.tags.any((t) => t.toLowerCase().contains(q))))
+            (q.isEmpty ||
+                d.title.toLowerCase().contains(q) ||
+                d.category.toLowerCase().contains(q) ||
+                d.tags.any((t) => t.toLowerCase().contains(q))))
           d,
     ];
     void add(NodeDefinition d) {
@@ -419,7 +551,12 @@ class _QuickAddDialogState extends State<_QuickAddDialog> {
           children: [
             TextField(
               autofocus: true,
-              decoration: const InputDecoration(isDense: true, prefixIcon: Icon(Icons.search), hintText: 'Search…', border: OutlineInputBorder()),
+              decoration: const InputDecoration(
+                isDense: true,
+                prefixIcon: Icon(Icons.search),
+                hintText: 'Search…',
+                border: OutlineInputBorder(),
+              ),
               onChanged: (v) => setState(() => _query = v),
               onSubmitted: (_) {
                 if (defs.isNotEmpty) add(defs.first);
@@ -432,7 +569,10 @@ class _QuickAddDialogState extends State<_QuickAddDialog> {
                   for (final d in defs)
                     ListTile(
                       dense: true,
-                      leading: Icon(d.icon ?? Icons.widgets_outlined, color: d.style?.headerColor),
+                      leading: Icon(
+                        d.icon ?? Icons.widgets_outlined,
+                        color: d.style?.headerColor,
+                      ),
                       title: Text(d.title),
                       subtitle: Text(d.category),
                       onTap: () => add(d),
@@ -443,7 +583,12 @@ class _QuickAddDialogState extends State<_QuickAddDialog> {
           ],
         ),
       ),
-      actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel'))],
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+      ],
     );
   }
 }

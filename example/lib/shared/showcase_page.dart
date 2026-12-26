@@ -59,7 +59,12 @@ class ShowcasePage extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(title, style: t.textTheme.titleMedium),
-                      Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.textTheme.bodySmall),
+                      Text(
+                        subtitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: t.textTheme.bodySmall,
+                      ),
                     ],
                   ),
                 ),
@@ -109,7 +114,11 @@ class _DocumentMenu extends StatelessWidget {
           onPressed: () => showExportDialog(context, controller, fileStem),
           child: const Text('Export design + logic'),
         ),
-        MenuItemButton(leadingIcon: const Icon(Icons.file_open_outlined), onPressed: () => showImportDialog(context, controller), child: const Text('Import…')),
+        MenuItemButton(
+          leadingIcon: const Icon(Icons.file_open_outlined),
+          onPressed: () => showImportDialog(context, controller),
+          child: const Text('Import…'),
+        ),
         const Divider(),
         MenuItemButton(
           leadingIcon: const Icon(Icons.inventory_2_outlined),
@@ -122,7 +131,11 @@ class _DocumentMenu extends StatelessWidget {
           child: const Text('Import function library'),
         ),
         const Divider(),
-        MenuItemButton(leadingIcon: const Icon(Icons.delete_sweep_outlined), onPressed: controller.clear, child: const Text('Clear canvas')),
+        MenuItemButton(
+          leadingIcon: const Icon(Icons.delete_sweep_outlined),
+          onPressed: controller.clear,
+          child: const Text('Clear canvas'),
+        ),
       ],
       builder: (context, menu, _) => FilledButton.tonalIcon(
         onPressed: () => menu.isOpen ? menu.close() : menu.open(),
@@ -135,10 +148,16 @@ class _DocumentMenu extends StatelessWidget {
   void _exportLibrary(BuildContext context) {
     final lib = controller.superNodes;
     if (lib.definitions.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('No function yet: select nodes and press Ctrl+G.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('No function yet: select nodes and press Ctrl+G.'),
+        ),
+      );
       return;
     }
-    _showJson(context, 'Function library', {'$fileStem.functions.json': lib.exportLibrary()});
+    _showJson(context, 'Function library', {
+      '$fileStem.functions.json': lib.exportLibrary(),
+    });
   }
 
   Future<void> _importLibrary(BuildContext context) async {
@@ -147,7 +166,11 @@ class _DocumentMenu extends StatelessWidget {
     try {
       final ids = controller.superNodes.importLibrary(text);
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${ids.length} function(s) added to the palette.')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('${ids.length} function(s) added to the palette.'),
+          ),
+        );
       }
     } catch (e) {
       if (context.mounted) _error(context, e);
@@ -155,11 +178,19 @@ class _DocumentMenu extends StatelessWidget {
   }
 }
 
-void _error(BuildContext context, Object e) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
+void _error(BuildContext context, Object e) =>
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text('Error: $e')));
 
 /// Shows the logic, design and flattened logic files.
-Future<void> showExportDialog(BuildContext context, NodeEditorController c, String stem) {
-  final logic = c.exportLogic(metadata: {'app': 'node_program_editor showcase'});
+Future<void> showExportDialog(
+  BuildContext context,
+  NodeEditorController c,
+  String stem,
+) {
+  final logic = c.exportLogic(
+    metadata: {'app': 'node_program_editor showcase'},
+  );
   return _showJson(context, 'Export', {
     '$stem.logic.json': logic.toJsonString(),
     '$stem.design.json': c.exportDesign().toJsonString(),
@@ -167,7 +198,11 @@ Future<void> showExportDialog(BuildContext context, NodeEditorController c, Stri
   });
 }
 
-Future<void> _showJson(BuildContext context, String title, Map<String, String> files) {
+Future<void> _showJson(
+  BuildContext context,
+  String title,
+  Map<String, String> files,
+) {
   return showDialog<void>(
     context: context,
     builder: (context) => DefaultTabController(
@@ -179,7 +214,11 @@ Future<void> _showJson(BuildContext context, String title, Map<String, String> f
           height: 480,
           child: Column(
             children: [
-              if (files.length > 1) TabBar(isScrollable: true, tabs: [for (final f in files.keys) Tab(text: f)]),
+              if (files.length > 1)
+                TabBar(
+                  isScrollable: true,
+                  tabs: [for (final f in files.keys) Tab(text: f)],
+                ),
               Expanded(
                 child: TabBarView(
                   children: [
@@ -191,21 +230,36 @@ Future<void> _showJson(BuildContext context, String title, Map<String, String> f
                             child: Container(
                               margin: const EdgeInsets.only(top: 8),
                               padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(color: Theme.of(context).colorScheme.surfaceContainerHighest, borderRadius: BorderRadius.circular(6)),
+                              decoration: BoxDecoration(
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .surfaceContainerHighest,
+                                borderRadius: BorderRadius.circular(6),
+                              ),
                               child: SingleChildScrollView(
-                                child: SelectableText(e.value, style: const TextStyle(fontFamily: 'monospace', fontSize: 12)),
+                                child: SelectableText(
+                                  e.value,
+                                  style: const TextStyle(
+                                    fontFamily: 'monospace',
+                                    fontSize: 12,
+                                  ),
+                                ),
                               ),
                             ),
                           ),
                           const SizedBox(height: 8),
                           Row(
                             children: [
-                              Text('${(e.value.length / 1024).toStringAsFixed(1)} KB'),
+                              Text(
+                                '${(e.value.length / 1024).toStringAsFixed(1)} KB',
+                              ),
                               const Spacer(),
                               TextButton.icon(
                                 icon: const Icon(Icons.copy, size: 16),
                                 label: const Text('Copy'),
-                                onPressed: () => Clipboard.setData(ClipboardData(text: e.value)),
+                                onPressed: () => Clipboard.setData(
+                                  ClipboardData(text: e.value),
+                                ),
                               ),
                               if (canUseBrowserFiles)
                                 FilledButton.icon(
@@ -223,13 +277,22 @@ Future<void> _showJson(BuildContext context, String title, Map<String, String> f
             ],
           ),
         ),
-        actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Close'))],
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Close'),
+          ),
+        ],
       ),
     ),
   );
 }
 
-Future<String?> _askJson(BuildContext context, String title, {String hint = 'Paste JSON here'}) {
+Future<String?> _askJson(
+  BuildContext context,
+  String title, {
+  String hint = 'Paste JSON here',
+}) {
   final ctl = TextEditingController();
   return showDialog<String>(
     context: context,
@@ -242,7 +305,10 @@ Future<String?> _askJson(BuildContext context, String title, {String hint = 'Pas
           minLines: 12,
           maxLines: 20,
           style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
-          decoration: InputDecoration(hintText: hint, border: const OutlineInputBorder()),
+          decoration: InputDecoration(
+            hintText: hint,
+            border: const OutlineInputBorder(),
+          ),
         ),
       ),
       actions: [
@@ -255,20 +321,42 @@ Future<String?> _askJson(BuildContext context, String title, {String hint = 'Pas
               if (f != null) ctl.text = f.$2;
             },
           ),
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-        FilledButton(onPressed: () => Navigator.pop(context, ctl.text), child: const Text('Import')),
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, ctl.text),
+          child: const Text('Import'),
+        ),
       ],
     ),
   );
 }
 
 /// Imports a logic file and an optional design file.
-Future<void> showImportDialog(BuildContext context, NodeEditorController c) async {
-  final logic = await _askJson(context, 'Import logic file', hint: 'Paste a *.logic.json file');
+Future<void> showImportDialog(
+  BuildContext context,
+  NodeEditorController c,
+) async {
+  final logic = await _askJson(
+    context,
+    'Import logic file',
+    hint: 'Paste a *.logic.json file',
+  );
   if (logic == null || logic.trim().isEmpty || !context.mounted) return;
-  final design = await _askJson(context, 'Import design file (optional)', hint: 'Paste a *.design.json file, or leave empty for automatic layout');
+  final design = await _askJson(
+    context,
+    'Import design file (optional)',
+    hint: 'Paste a *.design.json file, or leave empty for automatic layout',
+  );
   try {
-    c.load(LogicDocument.fromJsonString(logic), design == null || design.trim().isEmpty ? null : DesignDocument.fromJsonString(design));
+    c.load(
+      LogicDocument.fromJsonString(logic),
+      design == null || design.trim().isEmpty
+          ? null
+          : DesignDocument.fromJsonString(design),
+    );
   } catch (e) {
     if (context.mounted) _error(context, e);
   }

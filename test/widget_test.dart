@@ -21,13 +21,19 @@ Future<void> loadFonts() async {
     for (final f in files) {
       final file = File('$dir/$f');
       if (file.existsSync()) {
-        loader.addFont(Future.value(ByteData.sublistView(file.readAsBytesSync())));
+        loader.addFont(
+          Future.value(ByteData.sublistView(file.readAsBytesSync())),
+        );
       }
     }
     await loader.load();
   }
 
-  await load('Roboto', ['roboto-regular.ttf', 'roboto-medium.ttf', 'roboto-bold.ttf']);
+  await load('Roboto', [
+    'roboto-regular.ttf',
+    'roboto-medium.ttf',
+    'roboto-bold.ttf',
+  ]);
   await load('MaterialIcons', ['materialicons-regular.otf']);
 }
 
@@ -36,7 +42,8 @@ Future<void> screenshot(WidgetTester tester, GlobalKey key, String name) async {
   final dir = Platform.environment['NPE_SCREENSHOTS'];
   if (dir == null) return;
   await tester.runAsync(() async {
-    final boundary = key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+    final boundary =
+        key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
     final image = await boundary.toImage();
     final data = await image.toByteData(format: ui.ImageByteFormat.png);
     File('$dir/$name.png').writeAsBytesSync(data!.buffer.asUint8List());
@@ -45,7 +52,11 @@ Future<void> screenshot(WidgetTester tester, GlobalKey key, String name) async {
 
 final _shotKey = GlobalKey();
 
-Future<NodeEditorController> pumpEditor(WidgetTester tester, {bool dark = false, void Function(NodeEditorController c)? setup}) async {
+Future<NodeEditorController> pumpEditor(
+  WidgetTester tester, {
+  bool dark = false,
+  void Function(NodeEditorController c)? setup,
+}) async {
   tester.view.physicalSize = const Size(1400, 900);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -54,7 +65,10 @@ Future<NodeEditorController> pumpEditor(WidgetTester tester, {bool dark = false,
   await tester.pumpWidget(
     MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(fontFamily: 'Roboto', brightness: dark ? Brightness.dark : Brightness.light),
+      theme: ThemeData(
+        fontFamily: 'Roboto',
+        brightness: dark ? Brightness.dark : Brightness.light,
+      ),
       home: RepaintBoundary(
         key: _shotKey,
         child: Scaffold(body: NodeEditor(controller: c)),
@@ -65,7 +79,10 @@ Future<NodeEditorController> pumpEditor(WidgetTester tester, {bool dark = false,
   return c;
 }
 
-Finder nodeTitle(String title) => find.descendant(of: find.byType(DefaultNodeBody), matching: find.text(title));
+Finder nodeTitle(String title) => find.descendant(
+  of: find.byType(DefaultNodeBody),
+  matching: find.text(title),
+);
 
 void main() {
   setUpAll(loadFonts);
@@ -185,12 +202,18 @@ void main() {
     expect(c.selection.value.nodes.length, 2);
   });
 
-  testWidgets('zooming out switches to the low-detail renderer', (tester) async {
+  testWidgets('zooming out switches to the low-detail renderer', (
+    tester,
+  ) async {
     final c = await pumpEditor(
       tester,
       setup: (c) {
         for (var i = 0; i < 200; i++) {
-          c.addNode(i.isEven ? 'gain' : 'source', position: Offset((i % 20) * 260.0, (i ~/ 20) * 160.0), select: false);
+          c.addNode(
+            i.isEven ? 'gain' : 'source',
+            position: Offset((i % 20) * 260.0, (i ~/ 20) * 160.0),
+            select: false,
+          );
         }
       },
     );
@@ -212,7 +235,9 @@ void main() {
     await tester.pump();
     expect(c.graph.nodes.single.type, 'sink');
     final before = c.viewport.value;
-    await tester.tapAt(tester.getCenter(find.byType(NodeMiniMap)) + const Offset(60, 40));
+    await tester.tapAt(
+      tester.getCenter(find.byType(NodeMiniMap)) + const Offset(60, 40),
+    );
     await tester.pumpAndSettle();
     expect(c.viewport.value, isNot(before));
   });
@@ -232,7 +257,10 @@ void main() {
     expect(find.text('Edit Gain'), findsOneWidget);
     await screenshot(tester, _shotKey, 'edit_dialog');
     final field = find.descendant(
-      of: find.descendant(of: find.byType(AlertDialog), matching: find.byType(NumberField)),
+      of: find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byType(NumberField),
+      ),
       matching: find.byType(TextField),
     );
     await tester.enterText(field.first, '7.5');
@@ -294,7 +322,9 @@ void main() {
     expect(c.graph.edge(edge.id)!.waypoints, isEmpty);
   });
 
-  testWidgets('typing in a node text field does not trigger graph shortcuts', (tester) async {
+  testWidgets('typing in a node text field does not trigger graph shortcuts', (
+    tester,
+  ) async {
     late NodeInstance gain;
     final c = await pumpEditor(
       tester,
@@ -306,7 +336,10 @@ void main() {
     await tester.pump();
     c.selectNodes([gain.id]);
     await tester.pump();
-    final field = find.descendant(of: find.byType(NodeWidget), matching: find.byType(TextField));
+    final field = find.descendant(
+      of: find.byType(NodeWidget),
+      matching: find.byType(TextField),
+    );
     await tester.tap(field.first);
     await tester.pump();
     await tester.sendKeyEvent(LogicalKeyboardKey.backspace);
@@ -316,7 +349,9 @@ void main() {
     expect(c.history.undoLabel, isNot('Move node'));
   });
 
-  testWidgets('function ports can be edited from the instance dialog', (tester) async {
+  testWidgets('function ports can be edited from the instance dialog', (
+    tester,
+  ) async {
     late NodeInstance inst;
     final c = await pumpEditor(
       tester,
@@ -338,7 +373,9 @@ void main() {
     expect(c.graph.node(inst.id)!.ports.where((p) => p.isInput).length, 2);
   });
 
-  testWidgets('right drag draws a selection box, right click opens the menu', (tester) async {
+  testWidgets('right drag draws a selection box, right click opens the menu', (
+    tester,
+  ) async {
     final c = await pumpEditor(
       tester,
       setup: (c) {
@@ -349,7 +386,11 @@ void main() {
     await tester.pump();
     final box = tester.getTopLeft(find.byType(NodeCanvas));
 
-    final drag = await tester.startGesture(box + const Offset(40, 150), kind: PointerDeviceKind.mouse, buttons: kSecondaryMouseButton);
+    final drag = await tester.startGesture(
+      box + const Offset(40, 150),
+      kind: PointerDeviceKind.mouse,
+      buttons: kSecondaryMouseButton,
+    );
     await drag.moveBy(const Offset(30, 30));
     await tester.pump();
     await drag.moveTo(box + const Offset(560, 500));
@@ -361,7 +402,11 @@ void main() {
     expect(find.text('Add node…'), findsNothing, reason: 'drag, not a click');
 
     final before = c.viewport.value;
-    await tester.tapAt(box + const Offset(600, 650), kind: PointerDeviceKind.mouse, buttons: kSecondaryMouseButton);
+    await tester.tapAt(
+      box + const Offset(600, 650),
+      kind: PointerDeviceKind.mouse,
+      buttons: kSecondaryMouseButton,
+    );
     await tester.pumpAndSettle();
     expect(find.text('Add node…'), findsOneWidget);
     expect(find.text('Paste here'), findsOneWidget);
@@ -370,17 +415,31 @@ void main() {
     expect(c.viewport.value, isNot(before));
 
     // Quick add places the node where the user clicked.
-    await tester.tapAt(box + const Offset(600, 650), kind: PointerDeviceKind.mouse, buttons: kSecondaryMouseButton);
+    await tester.tapAt(
+      box + const Offset(600, 650),
+      kind: PointerDeviceKind.mouse,
+      buttons: kSecondaryMouseButton,
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Add node…'));
     await tester.pumpAndSettle();
-    await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Sink')));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text('Sink'),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(c.graph.nodes.where((n) => n.type == 'sink').length, 2);
 
     c.config = c.config.copyWith(secondaryDrag: SecondaryDrag.pan);
     final v = c.viewport.value;
-    await tester.dragFrom(box + const Offset(600, 650), const Offset(-100, 0), kind: PointerDeviceKind.mouse, buttons: kSecondaryMouseButton);
+    await tester.dragFrom(
+      box + const Offset(600, 650),
+      const Offset(-100, 0),
+      kind: PointerDeviceKind.mouse,
+      buttons: kSecondaryMouseButton,
+    );
     await tester.pump();
     expect(c.viewport.value.offset.dx, lessThan(v.offset.dx - 50));
   });
@@ -397,7 +456,11 @@ void main() {
           body: NodeCanvas(
             controller: c,
             canvasMenuActions: [
-              CanvasMenuAction(icon: Icons.star, label: 'My action', onSelected: (context, c, pos) => hits++),
+              CanvasMenuAction(
+                icon: Icons.star,
+                label: 'My action',
+                onSelected: (context, c, pos) => hits++,
+              ),
               CanvasMenuAction.fitView,
             ],
           ),
@@ -405,7 +468,11 @@ void main() {
       ),
     );
     await tester.pump();
-    await tester.tapAt(const Offset(300, 300), kind: PointerDeviceKind.mouse, buttons: kSecondaryMouseButton);
+    await tester.tapAt(
+      const Offset(300, 300),
+      kind: PointerDeviceKind.mouse,
+      buttons: kSecondaryMouseButton,
+    );
     await tester.pumpAndSettle();
     expect(find.text('Add node…'), findsNothing);
     await tester.tap(find.text('My action'));

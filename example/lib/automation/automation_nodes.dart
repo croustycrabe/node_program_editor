@@ -2,7 +2,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:node_program_editor/node_program_editor.dart';
 
 /// Items flowing between workflow nodes (n8n "main" connection).
-const itemType = PortType('items', color: Color(0xFF98A2B3), compatibleWith: {'json', 'any'});
+const itemType = PortType(
+  'items',
+  color: Color(0xFF98A2B3),
+  compatibleWith: {'json', 'any'},
+);
 
 const _trigger = NodeStyle(headerColor: Color(0xFFEA580C));
 const _flow = NodeStyle(headerColor: Color(0xFF0284C7));
@@ -13,7 +17,10 @@ const _ai = NodeStyle(headerColor: Color(0xFFDB2777));
 const _in = PortSpec.input('in', label: 'Input', type: itemType, maxLinks: -1);
 const _out = PortSpec.output('out', label: 'Output', type: itemType);
 
-const _kv = TableParam([TableColumn('name', TextParam(hint: 'name'), label: 'Name'), TableColumn('value', TextParam(hint: 'value'), label: 'Value')]);
+const _kv = TableParam([
+  TableColumn('name', TextParam(hint: 'name'), label: 'Name'),
+  TableColumn('value', TextParam(hint: 'value'), label: 'Value'),
+]);
 
 /// Definitions of the automation showcase.
 final List<NodeDefinition> automationNodes = [
@@ -38,8 +45,17 @@ final List<NodeDefinition> automationNodes = [
     variant: NodeVariant.dynamic,
     ports: const [_out],
     params: [
-      const ParamSpec('cron', TextParam(defaultValue: '*/5 * * * *'), label: 'Cron', showInNode: true),
-      ParamSpec('timezone', EnumParam.values(['UTC', 'Europe/Paris', 'America/New_York']), label: 'Timezone'),
+      const ParamSpec(
+        'cron',
+        TextParam(defaultValue: '*/5 * * * *'),
+        label: 'Cron',
+        showInNode: true,
+      ),
+      ParamSpec(
+        'timezone',
+        EnumParam.values(['UTC', 'Europe/Paris', 'America/New_York']),
+        label: 'Timezone',
+      ),
       const ParamSpec('start', DateTimeParam(), label: 'Start at'),
     ],
   ),
@@ -54,9 +70,28 @@ final List<NodeDefinition> automationNodes = [
     variant: NodeVariant.dynamic,
     ports: const [_out],
     params: [
-      ParamSpec('method', EnumParam.values(['GET', 'POST', 'PUT', 'DELETE'], defaultValue: 'POST'), label: 'Method', showInNode: true),
-      const ParamSpec('path', TextParam(defaultValue: '/orders'), label: 'Path', showInNode: true),
-      ParamSpec('auth', EnumParam.values(['None', 'Header', 'Basic']), label: 'Auth'),
+      ParamSpec(
+        'method',
+        EnumParam.values([
+          'GET',
+          'POST',
+          'PUT',
+          'DELETE',
+        ], defaultValue: 'POST'),
+        label: 'Method',
+        showInNode: true,
+      ),
+      const ParamSpec(
+        'path',
+        TextParam(defaultValue: '/orders'),
+        label: 'Path',
+        showInNode: true,
+      ),
+      ParamSpec(
+        'auth',
+        EnumParam.values(['None', 'Header', 'Basic']),
+        label: 'Auth',
+      ),
       const ParamSpec('secret', PasswordParam(), label: 'Secret'),
     ],
   ),
@@ -72,10 +107,25 @@ final List<NodeDefinition> automationNodes = [
     defaultSize: const Size(240, 150),
     ports: const [_in, _out],
     params: [
-      ParamSpec('method', EnumParam.values(['GET', 'POST', 'PUT', 'PATCH', 'DELETE']), label: 'Method', showInNode: true),
-      const ParamSpec('url', TextParam(hint: 'https://api.example.com'), label: 'URL', showInNode: true),
+      ParamSpec(
+        'method',
+        EnumParam.values(['GET', 'POST', 'PUT', 'PATCH', 'DELETE']),
+        label: 'Method',
+        showInNode: true,
+      ),
+      const ParamSpec(
+        'url',
+        TextParam(hint: 'https://api.example.com'),
+        label: 'URL',
+        showInNode: true,
+      ),
       const ParamSpec('headers', _kv, label: 'Headers', group: 'Request'),
-      const ParamSpec('query', _kv, label: 'Query parameters', group: 'Request'),
+      const ParamSpec(
+        'query',
+        _kv,
+        label: 'Query parameters',
+        group: 'Request',
+      ),
       const ParamSpec(
         'body',
         JsonParam(defaultValue: {'id': 1}),
@@ -88,8 +138,18 @@ final List<NodeDefinition> automationNodes = [
         label: 'Timeout',
         group: 'Options',
       ),
-      const ParamSpec('retries', IntParam(min: 0, max: 5, slider: true), label: 'Retries', group: 'Options'),
-      const ParamSpec('apiKey', PasswordParam(), label: 'API key', group: 'Auth'),
+      const ParamSpec(
+        'retries',
+        IntParam(min: 0, max: 5, slider: true),
+        label: 'Retries',
+        group: 'Options',
+      ),
+      const ParamSpec(
+        'apiKey',
+        PasswordParam(),
+        label: 'API key',
+        group: 'Auth',
+      ),
     ],
   ),
   NodeDefinition(
@@ -107,9 +167,22 @@ final List<NodeDefinition> automationNodes = [
       PortSpec.output('false', label: 'false', type: itemType),
     ],
     params: [
-      const ParamSpec('left', ExpressionParam(defaultValue: 'item.total'), label: 'Value'),
-      ParamSpec('op', EnumParam.values(['>', '<', '=', '≠', 'contains', 'is empty']), label: 'Operator', showInNode: true),
-      const ParamSpec('right', TextParam(defaultValue: '100'), label: 'Compare to'),
+      const ParamSpec(
+        'left',
+        ExpressionParam(defaultValue: 'item.total'),
+        label: 'Value',
+      ),
+      ParamSpec(
+        'op',
+        EnumParam.values(['>', '<', '=', '≠', 'contains', 'is empty']),
+        label: 'Operator',
+        showInNode: true,
+      ),
+      const ParamSpec(
+        'right',
+        TextParam(defaultValue: '100'),
+        label: 'Compare to',
+      ),
     ],
   ),
   const NodeDefinition(
@@ -127,8 +200,16 @@ final List<NodeDefinition> automationNodes = [
       PortSpec.output('fallback', label: 'Fallback', type: itemType),
     ],
     params: [
-      ParamSpec('field', TextParam(defaultValue: 'item.country'), label: 'Field'),
-      ParamSpec('rules', ListParam(TextParam(), defaultValue: ['FR', 'US', 'DE']), label: 'Rules'),
+      ParamSpec(
+        'field',
+        TextParam(defaultValue: 'item.country'),
+        label: 'Field',
+      ),
+      ParamSpec(
+        'rules',
+        ListParam(TextParam(), defaultValue: ['FR', 'US', 'DE']),
+        label: 'Rules',
+      ),
     ],
   ),
   NodeDefinition(
@@ -145,7 +226,12 @@ final List<NodeDefinition> automationNodes = [
       _out,
     ],
     params: [
-      ParamSpec('mode', EnumParam.values(['Append', 'By key', 'Wait all']), label: 'Mode', showInNode: true),
+      ParamSpec(
+        'mode',
+        EnumParam.values(['Append', 'By key', 'Wait all']),
+        label: 'Mode',
+        showInNode: true,
+      ),
     ],
   ),
   const NodeDefinition(
@@ -157,7 +243,12 @@ final List<NodeDefinition> automationNodes = [
     variant: NodeVariant.dynamic,
     ports: [_in, _out],
     params: [
-      ParamSpec('delay', QuantityParam(['ms', 's', 'min', 'h'], defaultValue: Quantity(2, 's')), label: 'Delay', showInNode: true),
+      ParamSpec(
+        'delay',
+        QuantityParam(['ms', 's', 'min', 'h'], defaultValue: Quantity(2, 's')),
+        label: 'Delay',
+        showInNode: true,
+      ),
     ],
   ),
   const NodeDefinition(
@@ -172,7 +263,14 @@ final List<NodeDefinition> automationNodes = [
       PortSpec.output('loop', label: 'loop', type: itemType),
       PortSpec.output('done', label: 'done', type: itemType),
     ],
-    params: [ParamSpec('batch', IntParam(min: 1, max: 100, slider: true, defaultValue: 10), label: 'Batch size', showInNode: true)],
+    params: [
+      ParamSpec(
+        'batch',
+        IntParam(min: 1, max: 100, slider: true, defaultValue: 10),
+        label: 'Batch size',
+        showInNode: true,
+      ),
+    ],
   ),
   const NodeDefinition(
     type: 'data.set',
@@ -196,10 +294,18 @@ final List<NodeDefinition> automationNodes = [
     variant: NodeVariant.dynamic,
     ports: const [_in, _out],
     params: [
-      ParamSpec('language', EnumParam.values(['JavaScript', 'Python'], segmented: true), label: 'Language', showInNode: true),
+      ParamSpec(
+        'language',
+        EnumParam.values(['JavaScript', 'Python'], segmented: true),
+        label: 'Language',
+        showInNode: true,
+      ),
       const ParamSpec(
         'code',
-        CodeParam(language: 'javascript', defaultValue: 'return items.map(i => ({...i, vip: i.total > 500}));'),
+        CodeParam(
+          language: 'javascript',
+          defaultValue: 'return items.map(i => ({...i, vip: i.total > 500}));',
+        ),
         label: 'Code',
       ),
     ],
@@ -215,7 +321,10 @@ final List<NodeDefinition> automationNodes = [
     params: [
       ParamSpec(
         'condition',
-        ExpressionParam(defaultValue: 'item.paid == true', variables: ['item', 'index']),
+        ExpressionParam(
+          defaultValue: 'item.paid == true',
+          variables: ['item', 'index'],
+        ),
         label: 'Keep if',
         showInNode: true,
       ),
@@ -230,8 +339,17 @@ final List<NodeDefinition> automationNodes = [
     variant: NodeVariant.dynamic,
     ports: const [_in, _out],
     params: [
-      const ParamSpec('field', TextParam(defaultValue: 'total'), label: 'Field'),
-      ParamSpec('order', EnumParam.values(['asc', 'desc'], segmented: true), label: 'Order', showInNode: true),
+      const ParamSpec(
+        'field',
+        TextParam(defaultValue: 'total'),
+        label: 'Field',
+      ),
+      ParamSpec(
+        'order',
+        EnumParam.values(['asc', 'desc'], segmented: true),
+        label: 'Order',
+        showInNode: true,
+      ),
     ],
   ),
   const NodeDefinition(
@@ -243,10 +361,30 @@ final List<NodeDefinition> automationNodes = [
     variant: NodeVariant.dynamic,
     ports: [_in, _out],
     params: [
-      ParamSpec('to', TextParam(defaultValue: 'ops@example.com'), label: 'To', showInNode: true),
-      ParamSpec('subject', TextParam(defaultValue: 'New order'), label: 'Subject'),
-      ParamSpec('body', MultilineTextParam(defaultValue: 'Order {{id}} received.'), label: 'Body'),
-      ParamSpec('priority', MultiSelectParam([ParamOption('high', 'High priority'), ParamOption('receipt', 'Read receipt')]), label: 'Options'),
+      ParamSpec(
+        'to',
+        TextParam(defaultValue: 'ops@example.com'),
+        label: 'To',
+        showInNode: true,
+      ),
+      ParamSpec(
+        'subject',
+        TextParam(defaultValue: 'New order'),
+        label: 'Subject',
+      ),
+      ParamSpec(
+        'body',
+        MultilineTextParam(defaultValue: 'Order {{id}} received.'),
+        label: 'Body',
+      ),
+      ParamSpec(
+        'priority',
+        MultiSelectParam([
+          ParamOption('high', 'High priority'),
+          ParamOption('receipt', 'Read receipt'),
+        ]),
+        label: 'Options',
+      ),
     ],
   ),
   const NodeDefinition(
@@ -258,8 +396,17 @@ final List<NodeDefinition> automationNodes = [
     variant: NodeVariant.dynamic,
     ports: [_in, _out],
     params: [
-      ParamSpec('channel', TextParam(defaultValue: '#orders'), label: 'Channel', showInNode: true),
-      ParamSpec('message', MultilineTextParam(defaultValue: ':tada: {{total}} €'), label: 'Message'),
+      ParamSpec(
+        'channel',
+        TextParam(defaultValue: '#orders'),
+        label: 'Channel',
+        showInNode: true,
+      ),
+      ParamSpec(
+        'message',
+        MultilineTextParam(defaultValue: ':tada: {{total}} €'),
+        label: 'Message',
+      ),
     ],
   ),
   NodeDefinition(
@@ -271,8 +418,17 @@ final List<NodeDefinition> automationNodes = [
     variant: NodeVariant.dynamic,
     ports: const [_in, _out],
     params: [
-      ParamSpec('operation', EnumParam.values(['Insert', 'Update', 'Select', 'Upsert']), label: 'Operation', showInNode: true),
-      const ParamSpec('table', TextParam(defaultValue: 'orders'), label: 'Table'),
+      ParamSpec(
+        'operation',
+        EnumParam.values(['Insert', 'Update', 'Select', 'Upsert']),
+        label: 'Operation',
+        showInNode: true,
+      ),
+      const ParamSpec(
+        'table',
+        TextParam(defaultValue: 'orders'),
+        label: 'Table',
+      ),
       const ParamSpec(
         'sql',
         CodeParam(language: 'sql', defaultValue: 'SELECT * FROM orders;'),
@@ -292,9 +448,35 @@ final List<NodeDefinition> automationNodes = [
     defaultSize: const Size(230, 150),
     ports: const [_in, _out],
     params: [
-      ParamSpec('model', EnumParam.values(['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5']), label: 'Model', showInNode: true),
-      const ParamSpec('temperature', DoubleParam(min: 0, max: 1, step: 0.05, slider: true, defaultValue: 0.2), label: 'Temperature', showInNode: true),
-      const ParamSpec('prompt', MultilineTextParam(defaultValue: 'Classify this order as priority or standard.'), label: 'Prompt'),
+      ParamSpec(
+        'model',
+        EnumParam.values([
+          'claude-opus-5-5',
+          'claude-sonnet-5-5',
+          'claude-haiku-5-5',
+        ]),
+        label: 'Model',
+        showInNode: true,
+      ),
+      const ParamSpec(
+        'temperature',
+        DoubleParam(
+          min: 0,
+          max: 1,
+          step: 0.05,
+          slider: true,
+          defaultValue: 0.2,
+        ),
+        label: 'Temperature',
+        showInNode: true,
+      ),
+      const ParamSpec(
+        'prompt',
+        MultilineTextParam(
+          defaultValue: 'Classify this order as priority or standard.',
+        ),
+        label: 'Prompt',
+      ),
     ],
   ),
   const NodeDefinition(
@@ -305,7 +487,11 @@ final List<NodeDefinition> automationNodes = [
     style: _action,
     ports: [_in],
     params: [
-      ParamSpec('status', IntParam(min: 100, max: 599, defaultValue: 200), label: 'Status'),
+      ParamSpec(
+        'status',
+        IntParam(min: 100, max: 599, defaultValue: 200),
+        label: 'Status',
+      ),
       ParamSpec('body', JsonParam(defaultValue: {'ok': true}), label: 'Body'),
     ],
   ),

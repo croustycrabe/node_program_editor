@@ -34,9 +34,22 @@ class NodeWidget extends StatelessWidget {
     final selected = c.isNodeSelected(node.id);
     final builder = node.definition.builder;
     final body = builder != null
-        ? builder(context, NodeRenderContext(controller: c, node: node, selected: selected, zoom: c.viewport.value.zoom))
+        ? builder(
+            context,
+            NodeRenderContext(
+              controller: c,
+              node: node,
+              selected: selected,
+              zoom: c.viewport.value.zoom,
+            ),
+          )
         : DefaultNodeBody(node: node);
-    return NodeFrame(node: node, selected: selected, portBuilder: portBuilder, child: body);
+    return NodeFrame(
+      node: node,
+      selected: selected,
+      portBuilder: portBuilder,
+      child: body,
+    );
   }
 }
 
@@ -48,7 +61,8 @@ class _NodePanRecognizer extends PanGestureRecognizer {
   final bool Function(int pointer) isBlocked;
 
   @override
-  bool isPointerAllowed(PointerEvent event) => !isBlocked(event.pointer) && super.isPointerAllowed(event);
+  bool isPointerAllowed(PointerEvent event) =>
+      !isBlocked(event.pointer) && super.isPointerAllowed(event);
 }
 
 /// Node chrome: body decoration, selection outline, drag / tap / resize
@@ -57,7 +71,13 @@ class _NodePanRecognizer extends PanGestureRecognizer {
 /// Laid out with the node size inflated by [kNodeHitMargin].
 class NodeFrame extends StatefulWidget {
   /// Creates a frame.
-  const NodeFrame({super.key, required this.node, required this.selected, required this.child, this.portBuilder});
+  const NodeFrame({
+    super.key,
+    required this.node,
+    required this.selected,
+    required this.child,
+    this.portBuilder,
+  });
 
   /// Node.
   final NodeInstance node;
@@ -96,7 +116,9 @@ class _NodeFrameState extends State<NodeFrame> {
     _lastTap = isDouble ? DateTime.fromMillisecondsSinceEpoch(0) : now;
     if (_multiKey) {
       c.toggleNodeSelection(node.id);
-    } else if (!c.isNodeSelected(node.id) || c.selection.value.nodes.length > 1 || c.selection.value.edges.isNotEmpty) {
+    } else if (!c.isNodeSelected(node.id) ||
+        c.selection.value.nodes.length > 1 ||
+        c.selection.value.edges.isNotEmpty) {
       c.selectNodes([node.id]);
     }
     c.onNodeTap?.call(node);
@@ -111,9 +133,15 @@ class _NodeFrameState extends State<NodeFrame> {
   Widget _decorated(NodeEditorThemeData theme, Widget child) {
     final colors = resolveNodeColors(node, theme);
     final radius = BorderRadius.circular(colors.radius);
-    final borderWidth = widget.selected ? theme.selectedBorderWidth : colors.borderWidth;
+    final borderWidth = widget.selected
+        ? theme.selectedBorderWidth
+        : colors.borderWidth;
     return DecoratedBox(
-      decoration: BoxDecoration(color: colors.body, borderRadius: radius, boxShadow: theme.nodeShadow),
+      decoration: BoxDecoration(
+        color: colors.body,
+        borderRadius: radius,
+        boxShadow: theme.nodeShadow,
+      ),
       position: DecorationPosition.background,
       child: DecoratedBox(
         position: DecorationPosition.foreground,
@@ -143,41 +171,43 @@ class _NodeFrameState extends State<NodeFrame> {
     body = RawGestureDetector(
       behavior: HitTestBehavior.opaque,
       gestures: {
-        _NodePanRecognizer: GestureRecognizerFactoryWithHandlers<_NodePanRecognizer>(
-          () => _NodePanRecognizer(_blocked.contains),
-          (r) => r
-            ..onStart = (d) {
-              if (!draggable) return;
-              c.bringToFront(node.id);
-              c.beginNodeDrag(node.id);
-              _dragOrigin = scope.globalToCanvas(d.globalPosition);
-            }
-            ..onUpdate = (d) {
-              final o = _dragOrigin;
-              if (o == null) return;
-              c.updateNodeDrag(scope.globalToCanvas(d.globalPosition) - o);
-            }
-            ..onEnd = (_) {
-              _endDrag(c);
-            }
-            ..onCancel = () {
-              _endDrag(c);
-            },
-        ),
-        TapGestureRecognizer: GestureRecognizerFactoryWithHandlers<TapGestureRecognizer>(
-          TapGestureRecognizer.new,
-          (r) => r
-            ..onTapDown = (_) {
-              Focus.maybeOf(context)?.requestFocus();
-            }
-            ..onTapUp = (d) {
-              _onTapUp(scope, d);
-            }
-            ..onSecondaryTapUp = (d) {
-              if (!c.isNodeSelected(node.id)) c.selectNodes([node.id]);
-              scope.onNodeContextMenu?.call(node.id, d.globalPosition);
-            },
-        ),
+        _NodePanRecognizer:
+            GestureRecognizerFactoryWithHandlers<_NodePanRecognizer>(
+              () => _NodePanRecognizer(_blocked.contains),
+              (r) => r
+                ..onStart = (d) {
+                  if (!draggable) return;
+                  c.bringToFront(node.id);
+                  c.beginNodeDrag(node.id);
+                  _dragOrigin = scope.globalToCanvas(d.globalPosition);
+                }
+                ..onUpdate = (d) {
+                  final o = _dragOrigin;
+                  if (o == null) return;
+                  c.updateNodeDrag(scope.globalToCanvas(d.globalPosition) - o);
+                }
+                ..onEnd = (_) {
+                  _endDrag(c);
+                }
+                ..onCancel = () {
+                  _endDrag(c);
+                },
+            ),
+        TapGestureRecognizer:
+            GestureRecognizerFactoryWithHandlers<TapGestureRecognizer>(
+              TapGestureRecognizer.new,
+              (r) => r
+                ..onTapDown = (_) {
+                  Focus.maybeOf(context)?.requestFocus();
+                }
+                ..onTapUp = (d) {
+                  _onTapUp(scope, d);
+                }
+                ..onSecondaryTapUp = (d) {
+                  if (!c.isNodeSelected(node.id)) c.selectNodes([node.id]);
+                  scope.onNodeContextMenu?.call(node.id, d.globalPosition);
+                },
+            ),
       },
       child: MouseRegion(
         cursor: draggable ? SystemMouseCursors.move : MouseCursor.defer,
@@ -186,20 +216,40 @@ class _NodeFrameState extends State<NodeFrame> {
     );
 
     final anchors = PortGeometry.relativeAnchors(node);
-    final resizable = widget.selected && cfg.nodesResizable && node.definition.resizable && !node.locked;
+    final resizable =
+        widget.selected &&
+        cfg.nodesResizable &&
+        node.definition.resizable &&
+        !node.locked;
 
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        Positioned(left: m, top: m, width: node.size.width, height: node.size.height, child: body),
+        Positioned(
+          left: m,
+          top: m,
+          width: node.size.width,
+          height: node.size.height,
+          child: body,
+        ),
         if (node.locked)
           Positioned(
             right: m + 6,
             top: m + 6,
-            child: IgnorePointer(child: Icon(Icons.lock, size: 12, color: theme.lockedColor)),
+            child: IgnorePointer(
+              child: Icon(Icons.lock, size: 12, color: theme.lockedColor),
+            ),
           ),
-        for (final p in node.ports) _positionedPort(context, scope, p, anchors[p.id]!),
-        if (resizable) Positioned(right: m - 7, bottom: m - 7, width: 16, height: 16, child: _resizeHandle(scope)),
+        for (final p in node.ports)
+          _positionedPort(context, scope, p, anchors[p.id]!),
+        if (resizable)
+          Positioned(
+            right: m - 7,
+            bottom: m - 7,
+            width: 16,
+            height: 16,
+            child: _resizeHandle(scope),
+          ),
       ],
     );
   }
@@ -210,7 +260,12 @@ class _NodeFrameState extends State<NodeFrame> {
     c.endNodeDrag();
   }
 
-  Widget _positionedPort(BuildContext context, NodeEditorScope scope, PortSpec p, Offset anchor) {
+  Widget _positionedPort(
+    BuildContext context,
+    NodeEditorScope scope,
+    PortSpec p,
+    Offset anchor,
+  ) {
     final size = p.style?.size ?? scope.theme.portSize;
     final hit = math.max(size + 10, 22.0);
     return Positioned(
@@ -218,7 +273,12 @@ class _NodeFrameState extends State<NodeFrame> {
       top: kNodeHitMargin + anchor.dy - hit / 2,
       width: hit,
       height: hit,
-      child: PortHandle(node: node, port: p, size: size, builder: widget.portBuilder),
+      child: PortHandle(
+        node: node,
+        port: p,
+        size: size,
+        builder: widget.portBuilder,
+      ),
     );
   }
 
@@ -241,7 +301,10 @@ class _NodeFrameState extends State<NodeFrame> {
           final settings = c.canvasSettings.value;
           final right = settings.snap(start.right + delta.dx);
           final bottom = settings.snap(start.bottom + delta.dy);
-          c.setNodeRect(node.id, Rect.fromLTRB(start.left, start.top, right, bottom));
+          c.setNodeRect(
+            node.id,
+            Rect.fromLTRB(start.left, start.top, right, bottom),
+          );
         },
         onPanEnd: (_) {
           _resizeStart = null;
@@ -251,7 +314,9 @@ class _NodeFrameState extends State<NodeFrame> {
           _resizeStart = null;
           c.commitTransaction();
         },
-        child: CustomPaint(painter: _ResizeGripPainter(scope.theme.selectedBorderColor)),
+        child: CustomPaint(
+          painter: _ResizeGripPainter(scope.theme.selectedBorderColor),
+        ),
       ),
     );
   }
@@ -280,7 +345,13 @@ class _ResizeGripPainter extends CustomPainter {
 /// A port handle: draws the port and starts link drags.
 class PortHandle extends StatelessWidget {
   /// Creates a handle.
-  const PortHandle({super.key, required this.node, required this.port, required this.size, this.builder});
+  const PortHandle({
+    super.key,
+    required this.node,
+    required this.port,
+    required this.size,
+    this.builder,
+  });
 
   /// Node.
   final NodeInstance node;
@@ -307,7 +378,9 @@ class PortHandle extends StatelessWidget {
               ..beginConnection(ref)
               ..updateConnection(scope.globalToCanvas(d.globalPosition))
           : null,
-      onPanUpdate: connectable ? (d) => c.updateConnection(scope.globalToCanvas(d.globalPosition)) : null,
+      onPanUpdate: connectable
+          ? (d) => c.updateConnection(scope.globalToCanvas(d.globalPosition))
+          : null,
       onPanEnd: connectable ? (_) => c.endConnection() : null,
       onPanCancel: connectable ? c.cancelConnection : null,
       child: MouseRegion(
@@ -320,15 +393,32 @@ class PortHandle extends StatelessWidget {
               if (draft.from == ref) {
                 state = PortVisualState.source;
               } else if (draft.hoverTarget == ref) {
-                state = draft.hoverValid ? PortVisualState.hoverValid : PortVisualState.hoverInvalid;
+                state = draft.hoverValid
+                    ? PortVisualState.hoverValid
+                    : PortVisualState.hoverInvalid;
               } else {
-                state = c.validator.isCompatible(c.graph, draft.from, ref) ? PortVisualState.compatible : PortVisualState.incompatible;
+                state = c.validator.isCompatible(c.graph, draft.from, ref)
+                    ? PortVisualState.compatible
+                    : PortVisualState.incompatible;
               }
             }
-            final ctx = PortRenderContext(node: node, port: port, state: state, connected: c.graph.linkCount(ref) > 0, size: size, theme: scope.theme);
-            Widget visual = builder?.call(context, ctx) ?? CustomPaint(size: Size.square(size), painter: PortPainter(ctx));
+            final ctx = PortRenderContext(
+              node: node,
+              port: port,
+              state: state,
+              connected: c.graph.linkCount(ref) > 0,
+              size: size,
+              theme: scope.theme,
+            );
+            Widget visual =
+                builder?.call(context, ctx) ??
+                CustomPaint(size: Size.square(size), painter: PortPainter(ctx));
             if (port.tooltip != null) {
-              visual = Tooltip(message: port.tooltip!, waitDuration: const Duration(milliseconds: 500), child: visual);
+              visual = Tooltip(
+                message: port.tooltip!,
+                waitDuration: const Duration(milliseconds: 500),
+                child: visual,
+              );
             }
             return Center(child: visual);
           },
@@ -353,7 +443,9 @@ class PortPainter extends CustomPainter {
     final base = style?.color ?? ctx.port.type.color;
     var r = size.width / 2;
     var fill = ctx.connected ? base : theme.nodeColor;
-    var border = ctx.connected ? (style?.borderColor ?? theme.portBorderColor) : base;
+    var border = ctx.connected
+        ? (style?.borderColor ?? theme.portBorderColor)
+        : base;
     var ring = Colors.transparent;
     var opacity = 1.0;
     switch (ctx.state) {
@@ -388,7 +480,10 @@ class PortPainter extends CustomPainter {
     }
     final path = _shapePath(style?.shape ?? theme.portShape, center, r);
     canvas
-      ..drawPath(path, Paint()..color = fill.withValues(alpha: fill.a * opacity))
+      ..drawPath(
+        path,
+        Paint()..color = fill.withValues(alpha: fill.a * opacity),
+      )
       ..drawPath(
         path,
         Paint()
@@ -403,7 +498,12 @@ class PortPainter extends CustomPainter {
       case PortShape.circle:
         return Path()..addOval(Rect.fromCircle(center: c, radius: r));
       case PortShape.square:
-        return Path()..addRRect(RRect.fromRectAndRadius(Rect.fromCircle(center: c, radius: r * 0.9), Radius.circular(r * 0.25)));
+        return Path()..addRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromCircle(center: c, radius: r * 0.9),
+            Radius.circular(r * 0.25),
+          ),
+        );
       case PortShape.diamond:
         return Path()
           ..moveTo(c.dx, c.dy - r)
@@ -425,7 +525,11 @@ class PortPainter extends CustomPainter {
         final horizontal = ctx.port.effectiveSide.isHorizontal;
         return Path()..addRRect(
           RRect.fromRectAndRadius(
-            Rect.fromCenter(center: c, width: horizontal ? r * 0.8 : r * 2.4, height: horizontal ? r * 2.4 : r * 0.8),
+            Rect.fromCenter(
+              center: c,
+              width: horizontal ? r * 0.8 : r * 2.4,
+              height: horizontal ? r * 2.4 : r * 0.8,
+            ),
             Radius.circular(r * 0.4),
           ),
         );
@@ -434,7 +538,10 @@ class PortPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(PortPainter old) =>
-      old.ctx.state != ctx.state || old.ctx.connected != ctx.connected || old.ctx.port != ctx.port || old.ctx.theme != ctx.theme;
+      old.ctx.state != ctx.state ||
+      old.ctx.connected != ctx.connected ||
+      old.ctx.port != ctx.port ||
+      old.ctx.theme != ctx.theme;
 }
 
 /// Runtime status shown as a badge in node headers, read from
@@ -497,7 +604,10 @@ class DefaultNodeBody extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 10),
               child: Row(
                 children: [
-                  if (def.icon != null && w > 90) ...[Icon(def.icon, size: 16, color: colors.text), const SizedBox(width: 6)],
+                  if (def.icon != null && w > 90) ...[
+                    Icon(def.icon, size: 16, color: colors.text),
+                    const SizedBox(width: 6),
+                  ],
                   Expanded(
                     child: Text(
                       node.displayTitle,
@@ -508,8 +618,15 @@ class DefaultNodeBody extends StatelessWidget {
                   ),
                   if (statusColor != null)
                     Tooltip(
-                      message: (node.runtime['statusText'] ?? node.data['statusText'] ?? status).toString(),
-                      child: _StatusDot(color: statusColor, pulsing: status == 'running'),
+                      message:
+                          (node.runtime['statusText'] ??
+                                  node.data['statusText'] ??
+                                  status)
+                              .toString(),
+                      child: _StatusDot(
+                        color: statusColor,
+                        pulsing: status == 'running',
+                      ),
                     ),
                 ],
               ),
@@ -538,7 +655,9 @@ class DefaultNodeBody extends StatelessWidget {
                 children: [
                   if (showLabels)
                     for (final p in node.ports)
-                      if (p.effectiveSide.isHorizontal && p.label.isNotEmpty && (p.style?.showLabel ?? true))
+                      if (p.effectiveSide.isHorizontal &&
+                          p.label.isNotEmpty &&
+                          (p.style?.showLabel ?? true))
                         Positioned(
                           top: anchors[p.id]!.dy - headerH - 8,
                           left: p.effectiveSide == PortSide.left ? 12 : null,
@@ -550,10 +669,18 @@ class DefaultNodeBody extends StatelessWidget {
                             style: theme.portLabelStyle,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            textAlign: p.effectiveSide == PortSide.left ? TextAlign.left : TextAlign.right,
+                            textAlign: p.effectiveSide == PortSide.left
+                                ? TextAlign.left
+                                : TextAlign.right,
                           ),
                         ),
-                  Positioned(left: 10, right: 10, top: rowsH + layout.padding, bottom: 4, child: content ?? _defaultContent(context, theme)),
+                  Positioned(
+                    left: 10,
+                    right: 10,
+                    top: rowsH + layout.padding,
+                    bottom: 4,
+                    child: content ?? _defaultContent(context, theme),
+                  ),
                 ],
               ),
             ),
@@ -597,8 +724,12 @@ class _StatusDot extends StatefulWidget {
   State<_StatusDot> createState() => _StatusDotState();
 }
 
-class _StatusDotState extends State<_StatusDot> with SingleTickerProviderStateMixin {
-  late final AnimationController _anim = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
+class _StatusDotState extends State<_StatusDot>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _anim = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 900),
+  );
 
   @override
   void initState() {

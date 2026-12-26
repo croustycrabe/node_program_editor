@@ -62,9 +62,36 @@ List<NodeDefinition> visionNodes(VisionEngine engine) {
       ports: const [_imgOut],
       size: const Size(240, 250),
       params: [
-        const ParamSpec('exposure', QuantityParam(['µs', 'ms'], min: 0, max: 100000, defaultValue: Quantity(10, 'ms')), label: 'Exposure', showInNode: true),
-        const ParamSpec('gain', DoubleParam(min: 0.2, max: 3, step: 0.1, slider: true, precision: 1, defaultValue: 1), label: 'Gain', showInNode: true),
-        ParamSpec('trigger', EnumParam.values(['Freerun', 'Software', 'Line 1']), label: 'Trigger mode', group: 'Acquisition'),
+        const ParamSpec(
+          'exposure',
+          QuantityParam(
+            ['µs', 'ms'],
+            min: 0,
+            max: 100000,
+            defaultValue: Quantity(10, 'ms'),
+          ),
+          label: 'Exposure',
+          showInNode: true,
+        ),
+        const ParamSpec(
+          'gain',
+          DoubleParam(
+            min: 0.2,
+            max: 3,
+            step: 0.1,
+            slider: true,
+            precision: 1,
+            defaultValue: 1,
+          ),
+          label: 'Gain',
+          showInNode: true,
+        ),
+        ParamSpec(
+          'trigger',
+          EnumParam.values(['Freerun', 'Software', 'Line 1']),
+          label: 'Trigger mode',
+          group: 'Acquisition',
+        ),
         const ParamSpec(
           'fps',
           IntParam(min: 1, max: 120, defaultValue: 30, unit: 'fps'),
@@ -73,11 +100,19 @@ List<NodeDefinition> visionNodes(VisionEngine engine) {
         ),
         const ParamSpec(
           'aoi',
-          RoiParam(frame: Size(256, 192), defaultValue: Roi(Rect.fromLTWH(0, 0, 256, 192))),
+          RoiParam(
+            frame: Size(256, 192),
+            defaultValue: Roi(Rect.fromLTWH(0, 0, 256, 192)),
+          ),
           label: 'AOI',
           group: 'Image format',
         ),
-        ParamSpec('pixel', EnumParam.values(['Mono8', 'RGB8', 'BayerRG8']), label: 'Pixel format', group: 'Image format'),
+        ParamSpec(
+          'pixel',
+          EnumParam.values(['Mono8', 'RGB8', 'BayerRG8']),
+          label: 'Pixel format',
+          group: 'Image format',
+        ),
       ],
     ),
     def(
@@ -89,9 +124,29 @@ List<NodeDefinition> visionNodes(VisionEngine engine) {
       description: 'Synthetic test pattern or an image you load.',
       ports: const [_imgOut],
       params: [
-        const ParamSpec('image', ImageParam(), label: 'Image', showInNode: true),
-        ParamSpec('pattern', EnumParam.values(['Parts', 'Coins', 'Checkerboard', 'Gradient']), label: 'Pattern', showInNode: true),
-        const ParamSpec('noise', DoubleParam(min: 0, max: 60, slider: true, precision: 0, defaultValue: 8), label: 'Noise'),
+        const ParamSpec(
+          'image',
+          ImageParam(),
+          label: 'Image',
+          showInNode: true,
+        ),
+        ParamSpec(
+          'pattern',
+          EnumParam.values(['Parts', 'Coins', 'Checkerboard', 'Gradient']),
+          label: 'Pattern',
+          showInNode: true,
+        ),
+        const ParamSpec(
+          'noise',
+          DoubleParam(
+            min: 0,
+            max: 60,
+            slider: true,
+            precision: 0,
+            defaultValue: 8,
+          ),
+          label: 'Noise',
+        ),
         const ParamSpec('seed', IntParam(defaultValue: 1), label: 'Seed'),
       ],
       size: const Size(230, 250),
@@ -105,7 +160,11 @@ List<NodeDefinition> visionNodes(VisionEngine engine) {
       params: const [
         ParamSpec(
           'weights',
-          VectorParam(dimension: 3, labels: ['R', 'G', 'B'], defaultValue: [0.299, 0.587, 0.114]),
+          VectorParam(
+            dimension: 3,
+            labels: ['R', 'G', 'B'],
+            defaultValue: [0.299, 0.587, 0.114],
+          ),
           label: 'Weights',
         ),
       ],
@@ -119,7 +178,19 @@ List<NodeDefinition> visionNodes(VisionEngine engine) {
       style: _pre,
       tags: const ['smooth', 'denoise'],
       params: const [
-        ParamSpec('sigma', DoubleParam(min: 0, max: 6, step: 0.1, slider: true, precision: 1, defaultValue: 1.5), label: 'Sigma', showInNode: true),
+        ParamSpec(
+          'sigma',
+          DoubleParam(
+            min: 0,
+            max: 6,
+            step: 0.1,
+            slider: true,
+            precision: 1,
+            defaultValue: 1.5,
+          ),
+          label: 'Sigma',
+          showInNode: true,
+        ),
       ],
     ),
     def(
@@ -130,8 +201,20 @@ List<NodeDefinition> visionNodes(VisionEngine engine) {
       style: _pre,
       tags: const ['kernel', 'filter', 'sharpen'],
       params: [
-        ParamSpec('kernel', MatrixParam(resizable: true, defaultValue: Matrix(3, 3, const [0, -1, 0, -1, 5, -1, 0, -1, 0])), label: 'Kernel', showInNode: true),
-        const ParamSpec('normalize', BoolParam(defaultValue: true), label: 'Normalize'),
+        ParamSpec(
+          'kernel',
+          MatrixParam(
+            resizable: true,
+            defaultValue: Matrix(3, 3, const [0, -1, 0, -1, 5, -1, 0, -1, 0]),
+          ),
+          label: 'Kernel',
+          showInNode: true,
+        ),
+        const ParamSpec(
+          'normalize',
+          BoolParam(defaultValue: true),
+          label: 'Normalize',
+        ),
       ],
     ),
     def(
@@ -142,7 +225,19 @@ List<NodeDefinition> visionNodes(VisionEngine engine) {
       style: _pre,
       tags: const ['lut', 'gamma', 'contrast'],
       params: const [
-        ParamSpec('curve', CurveParam.lut(defaultValue: [Offset(0, 0), Offset(90, 40), Offset(170, 220), Offset(255, 255)]), label: 'Curve', showInNode: true),
+        ParamSpec(
+          'curve',
+          CurveParam.lut(
+            defaultValue: [
+              Offset(0, 0),
+              Offset(90, 40),
+              Offset(170, 220),
+              Offset(255, 255),
+            ],
+          ),
+          label: 'Curve',
+          showInNode: true,
+        ),
       ],
     ),
     def(
@@ -153,7 +248,18 @@ List<NodeDefinition> visionNodes(VisionEngine engine) {
       style: _seg,
       tags: const ['binarize', 'mask'],
       params: const [
-        ParamSpec('range', RangeParam(min: 0, max: 255, step: 1, precision: 0, defaultValue: RangeValue(110, 255)), label: 'Range', showInNode: true),
+        ParamSpec(
+          'range',
+          RangeParam(
+            min: 0,
+            max: 255,
+            step: 1,
+            precision: 0,
+            defaultValue: RangeValue(110, 255),
+          ),
+          label: 'Range',
+          showInNode: true,
+        ),
         ParamSpec('invert', BoolParam(), label: 'Invert'),
       ],
     ),
@@ -164,7 +270,20 @@ List<NodeDefinition> visionNodes(VisionEngine engine) {
       icon: Icons.border_style,
       style: _seg,
       tags: const ['gradient', 'contour'],
-      params: const [ParamSpec('scale', DoubleParam(min: 0.1, max: 4, slider: true, precision: 1, defaultValue: 1), label: 'Scale', showInNode: true)],
+      params: const [
+        ParamSpec(
+          'scale',
+          DoubleParam(
+            min: 0.1,
+            max: 4,
+            slider: true,
+            precision: 1,
+            defaultValue: 1,
+          ),
+          label: 'Scale',
+          showInNode: true,
+        ),
+      ],
     ),
     def(
       type: 'vis.morph',
@@ -174,8 +293,22 @@ List<NodeDefinition> visionNodes(VisionEngine engine) {
       style: _seg,
       tags: const ['erode', 'dilate', 'open', 'close'],
       params: [
-        ParamSpec('op', EnumParam.values(['Erode', 'Dilate', 'Open', 'Close'], defaultValue: 'Open'), label: 'Operation', showInNode: true),
-        const ParamSpec('size', IntParam(min: 1, max: 9, step: 2, slider: true, defaultValue: 3), label: 'Kernel size'),
+        ParamSpec(
+          'op',
+          EnumParam.values([
+            'Erode',
+            'Dilate',
+            'Open',
+            'Close',
+          ], defaultValue: 'Open'),
+          label: 'Operation',
+          showInNode: true,
+        ),
+        const ParamSpec(
+          'size',
+          IntParam(min: 1, max: 9, step: 2, slider: true, defaultValue: 3),
+          label: 'Kernel size',
+        ),
       ],
     ),
     def(
@@ -187,7 +320,10 @@ List<NodeDefinition> visionNodes(VisionEngine engine) {
       params: const [
         ParamSpec(
           'roi',
-          RoiParam(frame: Size(256, 192), defaultValue: Roi(Rect.fromLTWH(48, 32, 160, 120))),
+          RoiParam(
+            frame: Size(256, 192),
+            defaultValue: Roi(Rect.fromLTWH(48, 32, 160, 120)),
+          ),
           label: 'Region',
         ),
       ],
@@ -198,7 +334,9 @@ List<NodeDefinition> visionNodes(VisionEngine engine) {
       category: 'Display',
       icon: Icons.palette_outlined,
       style: _out,
-      params: const [ParamSpec('map', ColorMapParam(), label: 'Map', showInNode: true)],
+      params: const [
+        ParamSpec('map', ColorMapParam(), label: 'Map', showInNode: true),
+      ],
     ),
     def(
       type: 'vis.histogram',
@@ -225,7 +363,18 @@ List<NodeDefinition> visionNodes(VisionEngine engine) {
         PortSpec.output('count', label: 'count', type: PortType.number),
       ],
       params: const [
-        ParamSpec('area', RangeParam(min: 0, max: 8000, step: 10, precision: 0, defaultValue: RangeValue(60, 6000)), label: 'Area (px)', showInNode: true),
+        ParamSpec(
+          'area',
+          RangeParam(
+            min: 0,
+            max: 8000,
+            step: 10,
+            precision: 0,
+            defaultValue: RangeValue(60, 6000),
+          ),
+          label: 'Area (px)',
+          showInNode: true,
+        ),
       ],
       size: const Size(230, 250),
     ),
@@ -247,13 +396,34 @@ List<NodeDefinition> visionNodes(VisionEngine engine) {
       category: 'Measurement',
       icon: Icons.fact_check_outlined,
       style: _meas,
-      ports: const [PortSpec.input('in', label: 'value', type: PortType.number)],
+      ports: const [
+        PortSpec.input('in', label: 'value', type: PortType.number),
+      ],
       params: const [
-        ParamSpec('tolerance', RangeParam(min: 0, max: 50, step: 1, precision: 0, defaultValue: RangeValue(8, 10)), label: 'Accept', showInNode: true),
+        ParamSpec(
+          'tolerance',
+          RangeParam(
+            min: 0,
+            max: 50,
+            step: 1,
+            precision: 0,
+            defaultValue: RangeValue(8, 10),
+          ),
+          label: 'Accept',
+          showInNode: true,
+        ),
       ],
       size: const Size(220, 160),
     ),
-    def(type: 'vis.display', title: 'Display', category: 'Display', icon: Icons.tv, style: _out, ports: const [_imgIn], size: const Size(320, 270)),
+    def(
+      type: 'vis.display',
+      title: 'Display',
+      category: 'Display',
+      icon: Icons.tv,
+      style: _out,
+      ports: const [_imgIn],
+      size: const Size(320, 270),
+    ),
   ];
 }
 
@@ -275,7 +445,10 @@ class _VisionContent extends StatelessWidget {
             child: InlineParamEditor(node: node, spec: spec),
           ),
         Expanded(
-          child: ListenableBuilder(listenable: engine, builder: (context, _) => _result(context)),
+          child: ListenableBuilder(
+            listenable: engine,
+            builder: (context, _) => _result(context),
+          ),
         ),
       ],
     );
@@ -290,7 +463,10 @@ class _VisionContent extends StatelessWidget {
           ? const SizedBox.shrink()
           : Padding(
               padding: const EdgeInsets.only(bottom: 6),
-              child: CustomPaint(painter: _HistogramPainter(h), size: Size.infinite),
+              child: CustomPaint(
+                painter: _HistogramPainter(h),
+                size: Size.infinite,
+              ),
             );
     }
     if (node.type == 'vis.result') {
@@ -298,14 +474,20 @@ class _VisionContent extends StatelessWidget {
       if (pass == null) return const Center(child: Text('—'));
       return Container(
         margin: const EdgeInsets.only(bottom: 6),
-        decoration: BoxDecoration(color: pass ? const Color(0xFF12B76A) : const Color(0xFFF04438), borderRadius: BorderRadius.circular(6)),
+        decoration: BoxDecoration(
+          color: pass ? const Color(0xFF12B76A) : const Color(0xFFF04438),
+          borderRadius: BorderRadius.circular(6),
+        ),
         alignment: Alignment.center,
         child: FittedBox(
           child: Padding(
             padding: const EdgeInsets.all(6),
             child: Text(
               '${pass ? 'PASS' : 'FAIL'}  ·  $info',
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w800,
+              ),
             ),
           ),
         ),
@@ -320,21 +502,35 @@ class _VisionContent extends StatelessWidget {
           Expanded(
             child: img == null
                 ? Container(
-                    decoration: BoxDecoration(color: Colors.black12, borderRadius: BorderRadius.circular(4)),
-                    child: const Icon(Icons.image_not_supported_outlined, size: 18),
+                    decoration: BoxDecoration(
+                      color: Colors.black12,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: const Icon(
+                      Icons.image_not_supported_outlined,
+                      size: 18,
+                    ),
                   )
                 : ClipRRect(
                     borderRadius: BorderRadius.circular(4),
                     child: ColoredBox(
                       color: Colors.black,
-                      child: RawImage(image: img, fit: BoxFit.contain, filterQuality: FilterQuality.medium),
+                      child: RawImage(
+                        image: img,
+                        fit: BoxFit.contain,
+                        filterQuality: FilterQuality.medium,
+                      ),
                     ),
                   ),
           ),
           if (info != null)
             Padding(
               padding: const EdgeInsets.only(top: 2),
-              child: Text(info, style: const TextStyle(fontSize: 10), maxLines: 1),
+              child: Text(
+                info,
+                style: const TextStyle(fontSize: 10),
+                maxLines: 1,
+              ),
             ),
         ],
       ),
@@ -348,7 +544,10 @@ class _HistogramPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.drawRect(Offset.zero & size, Paint()..color = const Color(0xFF0B1220));
+    canvas.drawRect(
+      Offset.zero & size,
+      Paint()..color = const Color(0xFF0B1220),
+    );
     final mx = bins.reduce(math.max).toDouble();
     if (mx == 0) return;
     final path = Path()..moveTo(0, size.height);
@@ -360,7 +559,15 @@ class _HistogramPainter extends CustomPainter {
     path
       ..lineTo(size.width, size.height)
       ..close();
-    canvas.drawPath(path, Paint()..shader = ui.Gradient.linear(Offset.zero, Offset(size.width, 0), const [Color(0xFF475569), Color(0xFFF8FAFC)]));
+    canvas.drawPath(
+      path,
+      Paint()
+        ..shader = ui.Gradient.linear(
+          Offset.zero,
+          Offset(size.width, 0),
+          const [Color(0xFF475569), Color(0xFFF8FAFC)],
+        ),
+    );
   }
 
   @override

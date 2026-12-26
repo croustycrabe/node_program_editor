@@ -67,7 +67,10 @@ class _NodeMiniMapState extends State<NodeMiniMap> {
   }
 
   void _navigate(Offset local, {bool animate = false}) {
-    final t = _MiniMapPainter.transform(widget.controller, Size(widget.width, widget.height));
+    final t = _MiniMapPainter.transform(
+      widget.controller,
+      Size(widget.width, widget.height),
+    );
     widget.controller.centerOn((local - t.$2) / t.$1, animate: animate);
   }
 
@@ -76,21 +79,34 @@ class _NodeMiniMapState extends State<NodeMiniMap> {
     final theme = widget.theme ?? NodeEditorThemeData.of(context);
     Widget map = CustomPaint(
       size: Size(widget.width, widget.height),
-      painter: _MiniMapPainter(controller: widget.controller, theme: theme, cache: _cache, nodeColor: widget.nodeColor),
+      painter: _MiniMapPainter(
+        controller: widget.controller,
+        theme: theme,
+        cache: _cache,
+        nodeColor: widget.nodeColor,
+      ),
     );
     if (widget.interactive) {
       map = Listener(
         onPointerSignal: widget.zoomable
             ? (e) {
                 if (e is PointerScrollEvent) {
-                  GestureBinding.instance.pointerSignalResolver.register(e, (e) {
+                  GestureBinding.instance.pointerSignalResolver.register(e, (
+                    e,
+                  ) {
                     final s = e as PointerScrollEvent;
-                    widget.controller.zoomBy(math.pow(2, -s.scrollDelta.dy / 300).toDouble());
+                    widget.controller.zoomBy(
+                      math.pow(2, -s.scrollDelta.dy / 300).toDouble(),
+                    );
                   });
                 }
               }
             : null,
-        child: GestureDetector(onTapUp: (d) => _navigate(d.localPosition, animate: true), onPanUpdate: (d) => _navigate(d.localPosition), child: map),
+        child: GestureDetector(
+          onTapUp: (d) => _navigate(d.localPosition, animate: true),
+          onPanUpdate: (d) => _navigate(d.localPosition),
+          child: map,
+        ),
       );
     }
     return Container(
@@ -116,10 +132,20 @@ class _MiniMapCache {
 }
 
 class _MiniMapPainter extends CustomPainter {
-  _MiniMapPainter({required this.controller, required this.theme, required this.cache, this.nodeColor})
-    : super(
-        repaint: Listenable.merge([controller.viewport, controller.geometry, controller.structure, controller.selection, controller.viewportSizeListenable]),
-      );
+  _MiniMapPainter({
+    required this.controller,
+    required this.theme,
+    required this.cache,
+    this.nodeColor,
+  }) : super(
+         repaint: Listenable.merge([
+           controller.viewport,
+           controller.geometry,
+           controller.structure,
+           controller.selection,
+           controller.viewportSizeListenable,
+         ]),
+       );
 
   final NodeEditorController controller;
   final NodeEditorThemeData theme;
@@ -133,11 +159,15 @@ class _MiniMapPainter extends CustomPainter {
     world = world.expandToInclude(visible);
     world = world.inflate(math.max(world.width, world.height) * 0.05);
     final s = math.min(size.width / world.width, size.height / world.height);
-    final offset = Offset((size.width - world.width * s) / 2 - world.left * s, (size.height - world.height * s) / 2 - world.top * s);
+    final offset = Offset(
+      (size.width - world.width * s) / 2 - world.left * s,
+      (size.height - world.height * s) / 2 - world.top * s,
+    );
     return (s, offset);
   }
 
-  Color _color(NodeInstance n) => nodeColor?.call(n) ?? resolveNodeColors(n, theme).header;
+  Color _color(NodeInstance n) =>
+      nodeColor?.call(n) ?? resolveNodeColors(n, theme).header;
 
   ui.Vertices _build(Iterable<NodeInstance> nodes, int count) {
     final pos = Float32List(count * 12);
@@ -165,7 +195,11 @@ class _MiniMapPainter extends CustomPainter {
       }
       i++;
     }
-    return ui.Vertices.raw(ui.VertexMode.triangles, Float32List.sublistView(pos, 0, i * 12), colors: Int32List.sublistView(col, 0, i * 6));
+    return ui.Vertices.raw(
+      ui.VertexMode.triangles,
+      Float32List.sublistView(pos, 0, i * 12),
+      colors: Int32List.sublistView(col, 0, i * 6),
+    );
   }
 
   @override
@@ -176,7 +210,10 @@ class _MiniMapPainter extends CustomPainter {
     final key = (graph, controller.renderStamp, theme);
     if (cache.key != key) {
       cache.vertices?.dispose();
-      cache.vertices = _build(graph.nodes.where((n) => !sel.nodes.contains(n.id)), graph.nodeCount);
+      cache.vertices = _build(
+        graph.nodes.where((n) => !sel.nodes.contains(n.id)),
+        graph.nodeCount,
+      );
       cache.key = key;
     }
     canvas
@@ -193,8 +230,15 @@ class _MiniMapPainter extends CustomPainter {
     }
     canvas.restore();
 
-    final visible = controller.viewport.value.visibleRect(controller.viewportSize);
-    final vr = Rect.fromLTRB(visible.left * s + offset.dx, visible.top * s + offset.dy, visible.right * s + offset.dx, visible.bottom * s + offset.dy);
+    final visible = controller.viewport.value.visibleRect(
+      controller.viewportSize,
+    );
+    final vr = Rect.fromLTRB(
+      visible.left * s + offset.dx,
+      visible.top * s + offset.dy,
+      visible.right * s + offset.dx,
+      visible.bottom * s + offset.dy,
+    );
     final mask = Path()
       ..fillType = PathFillType.evenOdd
       ..addRect(Offset.zero & size)
@@ -211,5 +255,8 @@ class _MiniMapPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_MiniMapPainter old) => old.controller != controller || old.theme != theme || old.nodeColor != nodeColor;
+  bool shouldRepaint(_MiniMapPainter old) =>
+      old.controller != controller ||
+      old.theme != theme ||
+      old.nodeColor != nodeColor;
 }
