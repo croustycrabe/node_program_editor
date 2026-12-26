@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:node_program_editor/node_program_editor.dart';
 
 import '../shared/file_io.dart';

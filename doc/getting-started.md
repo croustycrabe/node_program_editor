@@ -9,7 +9,7 @@ A `NodeDefinition` declares a kind of node: its ports, parameters, size rules
 and look. Definitions live in a `NodeRegistry`.
 
 ```dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:node_program_editor/node_program_editor.dart';
 
 const imageType = PortType('image', color: Color(0xFF7E57C2));
