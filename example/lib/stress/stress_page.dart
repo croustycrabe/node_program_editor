@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:node_program_editor/node_program_editor.dart';
 
@@ -15,15 +15,8 @@ class StressPage extends StatefulWidget {
   State<StressPage> createState() => _StressPageState();
 }
 
-class _StressPageState extends State<StressPage>
-    with SingleTickerProviderStateMixin {
-  static const _colors = [
-    Color(0xFF2563EB),
-    Color(0xFF16A34A),
-    Color(0xFFDB2777),
-    Color(0xFFEA580C),
-    Color(0xFF7C3AED),
-  ];
+class _StressPageState extends State<StressPage> with SingleTickerProviderStateMixin {
+  static const _colors = [Color(0xFF2563EB), Color(0xFF16A34A), Color(0xFFDB2777), Color(0xFFEA580C), Color(0xFF7C3AED)];
 
   late final NodeEditorController c = NodeEditorController(
     registry: NodeRegistry(
@@ -72,12 +65,7 @@ class _StressPageState extends State<StressPage>
     final defs = c.registry.definitions.toList();
     for (var i = 0; i < n; i++) {
       final col = i % cols, row = i ~/ cols;
-      nodes.add(
-        NodeInstance.create(
-          defs[(row + col) % defs.length],
-          position: Offset(col * 240.0, row * 140.0),
-        ),
-      );
+      nodes.add(NodeInstance.create(defs[(row + col) % defs.length], position: Offset(col * 240.0, row * 140.0)));
       if (col > 0) {
         edges.add(
           Edge(
@@ -105,16 +93,8 @@ class _StressPageState extends State<StressPage>
     if (b == null) return;
     // Sweep zoom across the LOD threshold while drifting over the graph.
     final zoom = 0.08 + 0.9 * (0.5 + 0.5 * math.sin(s * 0.6));
-    final focus = Offset(
-      b.left + b.width * (0.5 + 0.4 * math.sin(s * 0.23)),
-      b.top + b.height * (0.5 + 0.4 * math.cos(s * 0.17)),
-    );
-    c.setViewport(
-      EditorViewport(
-        offset: c.viewportSize.center(Offset.zero) - focus * zoom,
-        zoom: zoom,
-      ),
-    );
+    final focus = Offset(b.left + b.width * (0.5 + 0.4 * math.sin(s * 0.23)), b.top + b.height * (0.5 + 0.4 * math.cos(s * 0.17)));
+    c.setViewport(EditorViewport(offset: c.viewportSize.center(Offset.zero) - focus * zoom, zoom: zoom));
   }
 
   @override
@@ -138,11 +118,7 @@ class _StressPageState extends State<StressPage>
                 Icon(Icons.speed, color: t.colorScheme.primary),
                 Text('Stress test', style: t.textTheme.titleMedium),
                 const SizedBox(width: 12),
-                for (final n in [1000, 5000, 10000, 25000, 50000])
-                  OutlinedButton(
-                    onPressed: () => _generate(n),
-                    child: Text('${n ~/ 1000}k nodes'),
-                  ),
+                for (final n in [1000, 5000, 10000, 25000, 50000]) OutlinedButton(onPressed: () => _generate(n), child: Text('${n ~/ 1000}k nodes')),
                 FilterChip(
                   label: const Text('Auto pan & zoom'),
                   selected: _animating,
@@ -151,15 +127,8 @@ class _StressPageState extends State<StressPage>
                     on ? _auto.start() : _auto.stop();
                   },
                 ),
-                FilterChip(
-                  label: const Text('GPU shaders'),
-                  selected: _shaders,
-                  onSelected: (on) => setState(() => _shaders = on),
-                ),
-                Text(
-                  'built in ${_buildTime.inMilliseconds} ms',
-                  style: t.textTheme.bodySmall,
-                ),
+                FilterChip(label: const Text('GPU shaders'), selected: _shaders, onSelected: (on) => setState(() => _shaders = on)),
+                Text('built in ${_buildTime.inMilliseconds} ms', style: t.textTheme.bodySmall),
               ],
             ),
           ),

@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:node_program_editor/node_program_editor.dart';
 
 import '../shared/showcase_page.dart';
@@ -21,11 +21,7 @@ class _AutomationPageState extends State<AutomationPage> {
     canvasSettings: const CanvasSettings(
       gridStyle: GridStyle.dots,
       snapToGrid: true,
-      defaultEdgeStyle: EdgeStyle(
-        pathType: EdgePathType.smoothStep,
-        endMarker: EdgeMarker.arrowClosed,
-        cornerRadius: 12,
-      ),
+      defaultEdgeStyle: EdgeStyle(pathType: EdgePathType.smoothStep, endMarker: EdgeMarker.arrowClosed, cornerRadius: 12),
     ),
   );
   bool _running = false;
@@ -44,33 +40,12 @@ class _AutomationPageState extends State<AutomationPage> {
   }
 
   void _buildDemo() {
-    NodeInstance add(
-      String type,
-      double x,
-      double y, {
-      Map<String, Object?>? params,
-      String? title,
-    }) => c.addNode(
-      type,
-      position: Offset(x, y),
-      params: params,
-      title: title,
-      select: false,
-    );
-    void link(NodeInstance a, String ap, NodeInstance b, String bp) =>
-        c.connect(PortRef(a.id, ap), PortRef(b.id, bp));
+    NodeInstance add(String type, double x, double y, {Map<String, Object?>? params, String? title}) =>
+        c.addNode(type, position: Offset(x, y), params: params, title: title, select: false);
+    void link(NodeInstance a, String ap, NodeInstance b, String bp) => c.connect(PortRef(a.id, ap), PortRef(b.id, bp));
 
     final hook = add('trigger.webhook', 0, 120);
-    final http = add(
-      'http.request',
-      280,
-      100,
-      params: {
-        'url': 'https://api.shop.example/orders/{{id}}',
-        'method': 'GET',
-      },
-      title: 'Fetch order',
-    );
+    final http = add('http.request', 280, 100, params: {'url': 'https://api.shop.example/orders/{{id}}', 'method': 'GET'}, title: 'Fetch order');
     final iff = add('flow.if', 580, 110, title: 'Total > 100 €');
     final ai = add('ai.agent', 860, -40, title: 'Classify order');
     final slack = add('action.slack', 1160, -40);
@@ -89,28 +64,14 @@ class _AutomationPageState extends State<AutomationPage> {
     link(db, 'out', respond, 'in');
 
     final cron = add('trigger.schedule', 0, 460, title: 'Every night');
-    final query = add(
-      'action.db',
-      280,
-      440,
-      params: {'operation': 'Select'},
-      title: 'Unpaid orders',
-    );
+    final query = add('action.db', 280, 440, params: {'operation': 'Select'}, title: 'Unpaid orders');
     final filter = add('data.filter', 580, 440);
-    final mail = add(
-      'action.email',
-      860,
-      440,
-      params: {'subject': 'Payment reminder'},
-      title: 'Reminder',
-    );
+    final mail = add('action.email', 860, 440, params: {'subject': 'Payment reminder'}, title: 'Reminder');
     link(cron, 'out', query, 'in');
     link(query, 'out', filter, 'in');
     link(filter, 'out', mail, 'in');
     c.history.clear();
-    WidgetsBinding.instance.addPostFrameCallback(
-      (_) => c.fitView(animate: false),
-    );
+    WidgetsBinding.instance.addPostFrameCallback((_) => c.fitView(animate: false));
   }
 
   Future<void> _run() async {
@@ -178,21 +139,11 @@ class _AutomationPageState extends State<AutomationPage> {
         _addLog('✗ $name: $error');
         continue;
       }
-      c.setRuntimeData(shown, {
-        'status': 'success',
-        'statusText': '$outItems item(s) · $ms ms',
-      });
+      c.setRuntimeData(shown, {'status': 'success', 'statusText': '$outItems item(s) · $ms ms'});
       _addLog('✓ $name → $outItems item(s) in $ms ms');
       for (final e in outgoing[id] ?? const <LogicEdge>[]) {
         if (!ports.contains(e.source.port)) continue;
-        c.setEdgeRuntime(
-          e.id,
-          EdgeRuntimeState(
-            animated: true,
-            color: const Color(0xFF12B76A),
-            label: '$outItems item${outItems == 1 ? '' : 's'}',
-          ),
-        );
+        c.setEdgeRuntime(e.id, EdgeRuntimeState(animated: true, color: const Color(0xFF12B76A), label: '$outItems item${outItems == 1 ? '' : 's'}'));
         queue.add((e.target.node, outItems));
       }
     }
@@ -202,10 +153,7 @@ class _AutomationPageState extends State<AutomationPage> {
     for (final e in c.graph.edges) {
       final r = c.edgeRuntime(e.id);
       if (r != null) {
-        c.setEdgeRuntime(
-          e.id,
-          EdgeRuntimeState(color: r.color, label: r.label),
-        );
+        c.setEdgeRuntime(e.id, EdgeRuntimeState(color: r.color, label: r.label));
       }
     }
     setState(() => _running = false);
@@ -225,10 +173,7 @@ class _AutomationPageState extends State<AutomationPage> {
       isVisible: (n) => n.type == 'flow.merge',
       onSelected: (c, n) {
         final count = n.ports.where((p) => p.isInput).length + 1;
-        c.setCustomPorts(n.id, [
-          ...n.customPorts,
-          PortSpec.input('in$count', label: 'Input $count', type: itemType),
-        ]);
+        c.setCustomPorts(n.id, [...n.customPorts, PortSpec.input('in$count', label: 'Input $count', type: itemType)]);
       },
     ),
   ];
@@ -244,36 +189,18 @@ class _AutomationPageState extends State<AutomationPage> {
       nodeMenuActions: _menuActions,
       // Right click on empty canvas: the default entries + our own.
       canvasMenuActions: [
-        CanvasMenuAction(
-          icon: Icons.play_arrow,
-          label: 'Execute workflow',
-          isEnabled: (_) => !_running,
-          onSelected: (context, c, pos) => _run(),
-        ),
-        CanvasMenuAction(
-          icon: Icons.restart_alt,
-          label: 'Reset run results',
-          onSelected: (context, c, pos) => c.clearRuntime(),
-        ),
+        CanvasMenuAction(icon: Icons.play_arrow, label: 'Execute workflow', isEnabled: (_) => !_running, onSelected: (context, c, pos) => _run()),
+        CanvasMenuAction(icon: Icons.restart_alt, label: 'Reset run results', onSelected: (context, c, pos) => c.clearRuntime()),
         ...CanvasMenuAction.defaults,
       ],
       actions: [
         FilledButton.icon(
           onPressed: _running ? null : _run,
-          icon: _running
-              ? const SizedBox(
-                  width: 16,
-                  height: 16,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : const Icon(Icons.play_arrow),
+          icon: _running ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.play_arrow),
           label: const Text('Execute workflow'),
         ),
         const SizedBox(width: 8),
-        OutlinedButton(
-          onPressed: _running ? null : c.clearRuntime,
-          child: const Text('Reset'),
-        ),
+        OutlinedButton(onPressed: _running ? null : c.clearRuntime, child: const Text('Reset')),
       ],
       sidePanel: _log.isEmpty
           ? null
@@ -284,21 +211,12 @@ class _AutomationPageState extends State<AutomationPage> {
                 child: ListView(
                   padding: const EdgeInsets.all(12),
                   children: [
-                    Text(
-                      'Execution log',
-                      style: Theme.of(context).textTheme.titleSmall,
-                    ),
+                    Text('Execution log', style: Theme.of(context).textTheme.titleSmall),
                     const SizedBox(height: 8),
                     for (final l in _log)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 6),
-                        child: Text(
-                          l,
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: l.startsWith('✗') ? Colors.red : null,
-                          ),
-                        ),
+                        child: Text(l, style: TextStyle(fontSize: 12, color: l.startsWith('✗') ? Colors.red : null)),
                       ),
                   ],
                 ),

@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:node_program_editor/node_program_editor.dart';
 
 import 'sci_engine.dart';
@@ -15,23 +15,8 @@ const _sink = NodeStyle(headerColor: Color(0xFF334155));
 const _sigIn = PortSpec.input('in', label: 'in', type: PortType.signal);
 const _sigOut = PortSpec.output('out', label: 'out', type: PortType.signal);
 
-const _freq = DoubleParam(
-  min: 0.1,
-  max: 60,
-  step: 0.1,
-  precision: 1,
-  slider: true,
-  unit: 'Hz',
-  defaultValue: 2,
-);
-const _amp = DoubleParam(
-  min: 0,
-  max: 5,
-  step: 0.05,
-  precision: 2,
-  slider: true,
-  defaultValue: 1,
-);
+const _freq = DoubleParam(min: 0.1, max: 60, step: 0.1, precision: 1, slider: true, unit: 'Hz', defaultValue: 2);
+const _amp = DoubleParam(min: 0, max: 5, step: 0.05, precision: 2, slider: true, defaultValue: 1);
 
 /// Definitions of the scientific showcase. Display nodes use custom bodies
 /// fed by [engine].
@@ -50,13 +35,7 @@ List<NodeDefinition> scientificNodes(SciEngine engine) => [
       ParamSpec('amp', _amp, label: 'Amplitude', showInNode: true),
       ParamSpec(
         'phase',
-        DoubleParam(
-          min: -math.pi,
-          max: math.pi,
-          slider: true,
-          precision: 2,
-          unit: 'rad',
-        ),
+        DoubleParam(min: -math.pi, max: math.pi, slider: true, precision: 2, unit: 'rad'),
         label: 'Phase',
       ),
     ],
@@ -72,18 +51,7 @@ List<NodeDefinition> scientificNodes(SciEngine engine) => [
     params: [
       ParamSpec('freq', _freq, label: 'Frequency', showInNode: true),
       ParamSpec('amp', _amp, label: 'Amplitude'),
-      ParamSpec(
-        'duty',
-        DoubleParam(
-          min: 0.05,
-          max: 0.95,
-          slider: true,
-          precision: 2,
-          defaultValue: 0.5,
-        ),
-        label: 'Duty cycle',
-        showInNode: true,
-      ),
+      ParamSpec('duty', DoubleParam(min: 0.05, max: 0.95, slider: true, precision: 2, defaultValue: 0.5), label: 'Duty cycle', showInNode: true),
     ],
   ),
   const NodeDefinition(
@@ -95,19 +63,7 @@ List<NodeDefinition> scientificNodes(SciEngine engine) => [
     variant: NodeVariant.dynamic,
     ports: [_sigOut],
     params: [
-      ParamSpec(
-        'time',
-        DoubleParam(
-          min: 0,
-          max: 2,
-          slider: true,
-          precision: 2,
-          unit: 's',
-          defaultValue: 0.2,
-        ),
-        label: 'Step time',
-        showInNode: true,
-      ),
+      ParamSpec('time', DoubleParam(min: 0, max: 2, slider: true, precision: 2, unit: 's', defaultValue: 0.2), label: 'Step time', showInNode: true),
       ParamSpec('height', DoubleParam(defaultValue: 1), label: 'Height'),
     ],
   ),
@@ -119,16 +75,8 @@ List<NodeDefinition> scientificNodes(SciEngine engine) => [
     style: _src,
     ports: [_sigOut],
     params: [
-      ParamSpec(
-        'f0',
-        DoubleParam(min: 0.1, max: 100, defaultValue: 1, unit: 'Hz'),
-        label: 'Start frequency',
-      ),
-      ParamSpec(
-        'f1',
-        DoubleParam(min: 0.1, max: 200, defaultValue: 30, unit: 'Hz'),
-        label: 'End frequency',
-      ),
+      ParamSpec('f0', DoubleParam(min: 0.1, max: 100, defaultValue: 1, unit: 'Hz'), label: 'Start frequency'),
+      ParamSpec('f1', DoubleParam(min: 0.1, max: 200, defaultValue: 30, unit: 'Hz'), label: 'End frequency'),
     ],
   ),
   const NodeDefinition(
@@ -140,18 +88,7 @@ List<NodeDefinition> scientificNodes(SciEngine engine) => [
     variant: NodeVariant.dynamic,
     ports: [_sigOut],
     params: [
-      ParamSpec(
-        'amp',
-        DoubleParam(
-          min: 0,
-          max: 2,
-          slider: true,
-          precision: 2,
-          defaultValue: 0.2,
-        ),
-        label: 'Amplitude',
-        showInNode: true,
-      ),
+      ParamSpec('amp', DoubleParam(min: 0, max: 2, slider: true, precision: 2, defaultValue: 0.2), label: 'Amplitude', showInNode: true),
       ParamSpec('seed', IntParam(defaultValue: 42), label: 'Seed'),
     ],
   ),
@@ -163,14 +100,7 @@ List<NodeDefinition> scientificNodes(SciEngine engine) => [
     style: _src,
     variant: NodeVariant.dynamic,
     ports: [PortSpec.output('out', label: 'value', type: PortType.number)],
-    params: [
-      ParamSpec(
-        'value',
-        DoubleParam(defaultValue: 1),
-        label: 'Value',
-        showInNode: true,
-      ),
-    ],
+    params: [ParamSpec('value', DoubleParam(defaultValue: 1), label: 'Value', showInNode: true)],
   ),
   const NodeDefinition(
     type: 'sci.gain',
@@ -180,21 +110,7 @@ List<NodeDefinition> scientificNodes(SciEngine engine) => [
     style: _math,
     variant: NodeVariant.dynamic,
     ports: [_sigIn, _sigOut],
-    params: [
-      ParamSpec(
-        'k',
-        DoubleParam(
-          min: -10,
-          max: 10,
-          step: 0.1,
-          slider: true,
-          precision: 1,
-          defaultValue: 2,
-        ),
-        label: 'k',
-        showInNode: true,
-      ),
-    ],
+    params: [ParamSpec('k', DoubleParam(min: -10, max: 10, step: 0.1, slider: true, precision: 1, defaultValue: 2), label: 'k', showInNode: true)],
   ),
   const NodeDefinition(
     type: 'sci.offset',
@@ -204,9 +120,7 @@ List<NodeDefinition> scientificNodes(SciEngine engine) => [
     style: _math,
     variant: NodeVariant.dynamic,
     ports: [_sigIn, _sigOut],
-    params: [
-      ParamSpec('offset', DoubleParam(), label: 'Offset', showInNode: true),
-    ],
+    params: [ParamSpec('offset', DoubleParam(), label: 'Offset', showInNode: true)],
   ),
   NodeDefinition(
     type: 'sci.sum',
@@ -221,12 +135,7 @@ List<NodeDefinition> scientificNodes(SciEngine engine) => [
       _sigOut,
     ],
     params: [
-      ParamSpec(
-        'signs',
-        EnumParam.values(['+ +', '+ −'], segmented: true),
-        label: 'Signs',
-        showInNode: true,
-      ),
+      ParamSpec('signs', EnumParam.values(['+ +', '+ −'], segmented: true), label: 'Signs', showInNode: true),
     ],
   ),
   const NodeDefinition(
@@ -241,14 +150,7 @@ List<NodeDefinition> scientificNodes(SciEngine engine) => [
       _sigOut,
     ],
   ),
-  const NodeDefinition(
-    type: 'sci.abs',
-    title: 'Absolute value',
-    category: 'Math',
-    icon: Icons.unfold_more,
-    style: _math,
-    ports: [_sigIn, _sigOut],
-  ),
+  const NodeDefinition(type: 'sci.abs', title: 'Absolute value', category: 'Math', icon: Icons.unfold_more, style: _math, ports: [_sigIn, _sigOut]),
   const NodeDefinition(
     type: 'sci.expr',
     title: 'Expression',
@@ -267,10 +169,7 @@ List<NodeDefinition> scientificNodes(SciEngine engine) => [
     params: [
       ParamSpec(
         'expr',
-        ExpressionParam(
-          defaultValue: 'a * exp(-t) + 0.3*b',
-          variables: ['a', 'b', 't'],
-        ),
+        ExpressionParam(defaultValue: 'a * exp(-t) + 0.3*b', variables: ['a', 'b', 't']),
         label: 'f(a, b, t)',
         showInNode: true,
       ),
@@ -285,14 +184,7 @@ List<NodeDefinition> scientificNodes(SciEngine engine) => [
     ports: [_sigIn, _sigOut],
     params: [ParamSpec('initial', DoubleParam(), label: 'Initial value')],
   ),
-  const NodeDefinition(
-    type: 'sci.derivative',
-    title: 'Derivative',
-    category: 'Dynamics',
-    icon: Icons.show_chart,
-    style: _dyn,
-    ports: [_sigIn, _sigOut],
-  ),
+  const NodeDefinition(type: 'sci.derivative', title: 'Derivative', category: 'Dynamics', icon: Icons.show_chart, style: _dyn, ports: [_sigIn, _sigOut]),
   const NodeDefinition(
     type: 'sci.lowpass',
     title: 'Low-pass filter',
@@ -302,21 +194,7 @@ List<NodeDefinition> scientificNodes(SciEngine engine) => [
     style: _dyn,
     variant: NodeVariant.dynamic,
     ports: [_sigIn, _sigOut],
-    params: [
-      ParamSpec(
-        'cutoff',
-        DoubleParam(
-          min: 0.1,
-          max: 100,
-          slider: true,
-          precision: 1,
-          unit: 'Hz',
-          defaultValue: 5,
-        ),
-        label: 'Cutoff',
-        showInNode: true,
-      ),
-    ],
+    params: [ParamSpec('cutoff', DoubleParam(min: 0.1, max: 100, slider: true, precision: 1, unit: 'Hz', defaultValue: 5), label: 'Cutoff', showInNode: true)],
   ),
   const NodeDefinition(
     type: 'sci.movavg',
@@ -326,14 +204,7 @@ List<NodeDefinition> scientificNodes(SciEngine engine) => [
     style: _dyn,
     variant: NodeVariant.dynamic,
     ports: [_sigIn, _sigOut],
-    params: [
-      ParamSpec(
-        'window',
-        IntParam(min: 1, max: 256, slider: true, defaultValue: 16),
-        label: 'Window',
-        showInNode: true,
-      ),
-    ],
+    params: [ParamSpec('window', IntParam(min: 1, max: 256, slider: true, defaultValue: 16), label: 'Window', showInNode: true)],
   ),
   const NodeDefinition(
     type: 'sci.pid',
@@ -353,34 +224,18 @@ List<NodeDefinition> scientificNodes(SciEngine engine) => [
     params: [
       ParamSpec(
         'gains',
-        VectorParam(
-          dimension: 3,
-          labels: ['Kp', 'Ki', 'Kd'],
-          defaultValue: [2, 1, 0.05],
-        ),
+        VectorParam(dimension: 3, labels: ['Kp', 'Ki', 'Kd'], defaultValue: [2, 1, 0.05]),
         label: 'Gains',
         showInNode: true,
       ),
       ParamSpec(
         'tau',
-        DoubleParam(
-          min: 0.01,
-          max: 2,
-          slider: true,
-          precision: 2,
-          unit: 's',
-          defaultValue: 0.3,
-        ),
+        DoubleParam(min: 0.01, max: 2, slider: true, precision: 2, unit: 's', defaultValue: 0.3),
         label: 'Plant τ',
         showInNode: true,
         group: 'Plant',
       ),
-      ParamSpec(
-        'plantGain',
-        DoubleParam(defaultValue: 1),
-        label: 'Plant gain',
-        group: 'Plant',
-      ),
+      ParamSpec('plantGain', DoubleParam(defaultValue: 1), label: 'Plant gain', group: 'Plant'),
     ],
   ),
   NodeDefinition(
@@ -397,12 +252,7 @@ List<NodeDefinition> scientificNodes(SciEngine engine) => [
       PortSpec.output('out', label: 'spectrum', type: PortType.signal),
     ],
     params: [
-      ParamSpec(
-        'window',
-        EnumParam.values(['Hann', 'Rectangular']),
-        label: 'Window',
-        showInNode: true,
-      ),
+      ParamSpec('window', EnumParam.values(['Hann', 'Rectangular']), label: 'Window', showInNode: true),
     ],
   ),
   NodeDefinition(
@@ -413,19 +263,7 @@ List<NodeDefinition> scientificNodes(SciEngine engine) => [
     style: _ana,
     variant: NodeVariant.dynamic,
     ports: const [_sigIn, _sigOut],
-    params: const [
-      ParamSpec(
-        'band',
-        RangeParam(
-          min: -2,
-          max: 2,
-          step: 0.05,
-          defaultValue: RangeValue(-0.2, 0.2),
-        ),
-        label: 'Hysteresis',
-        showInNode: true,
-      ),
-    ],
+    params: const [ParamSpec('band', RangeParam(min: -2, max: 2, step: 0.05, defaultValue: RangeValue(-0.2, 0.2)), label: 'Hysteresis', showInNode: true)],
   ),
   NodeDefinition(
     type: 'sci.stats',
@@ -476,11 +314,7 @@ List<NodeDefinition> scientificNodes(SciEngine engine) => [
     ],
     params: const [
       ParamSpec('autoscale', BoolParam(defaultValue: true), label: 'Autoscale'),
-      ParamSpec(
-        'range',
-        RangeParam(min: -10, max: 10, defaultValue: RangeValue(-2, 2)),
-        label: 'Y range',
-      ),
+      ParamSpec('range', RangeParam(min: -10, max: 10, defaultValue: RangeValue(-2, 2)), label: 'Y range'),
     ],
     builder: (context, rc) => DefaultNodeBody(
       node: rc.node,
@@ -515,12 +349,7 @@ List<NodeDefinition> scientificNodes(SciEngine engine) => [
         label: 'File',
         defaultValue: 'signal.csv',
       ),
-      ParamSpec(
-        'export',
-        TriggerParam(buttonLabel: 'Export CSV'),
-        label: 'Export',
-        showInNode: true,
-      ),
+      ParamSpec('export', TriggerParam(buttonLabel: 'Export CSV'), label: 'Export', showInNode: true),
     ],
   ),
 ];
@@ -538,8 +367,7 @@ class ScopePlot extends StatelessWidget {
       builder: (context, _) {
         final chans = engine.scopes[node.id.value] ?? const [];
         final auto = node.params['autoscale'] as bool? ?? true;
-        final range =
-            node.params['range'] as RangeValue? ?? const RangeValue(-2, 2);
+        final range = node.params['range'] as RangeValue? ?? const RangeValue(-2, 2);
         return Padding(
           padding: const EdgeInsets.only(left: 18, bottom: 4),
           child: ClipRRect(
@@ -569,10 +397,7 @@ class _ScopePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.drawRect(
-      Offset.zero & size,
-      Paint()..color = const Color(0xFF0B1220),
-    );
+    canvas.drawRect(Offset.zero & size, Paint()..color = const Color(0xFF0B1220));
     final grid = Paint()
       ..color = const Color(0xFF1E293B)
       ..strokeWidth = 1;
@@ -604,11 +429,7 @@ class _ScopePainter extends CustomPainter {
     }
     if (lo < 0 && hi > 0) {
       final y0 = size.height * (1 - (0 - lo) / (hi - lo));
-      canvas.drawLine(
-        Offset(0, y0),
-        Offset(size.width, y0),
-        Paint()..color = const Color(0xFF334155),
-      );
+      canvas.drawLine(Offset(0, y0), Offset(size.width, y0), Paint()..color = const Color(0xFF334155));
     }
     for (var ci = 0; ci < chans.length; ci++) {
       final c = chans[ci];
@@ -663,10 +484,7 @@ class _StatsView extends StatelessWidget {
           fit: BoxFit.scaleDown,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (final e in s.entries)
-                Text('${e.key.padRight(5)} ${e.value.toStringAsFixed(4)}'),
-            ],
+            children: [for (final e in s.entries) Text('${e.key.padRight(5)} ${e.value.toStringAsFixed(4)}')],
           ),
         ),
       );
@@ -687,10 +505,7 @@ class _DisplayView extends StatelessWidget {
       return FittedBox(
         child: Text(
           v == null || v.isNaN ? '—' : v.toStringAsFixed(3),
-          style: const TextStyle(
-            fontWeight: FontWeight.w700,
-            fontFeatures: [FontFeature.tabularFigures()],
-          ),
+          style: const TextStyle(fontWeight: FontWeight.w700, fontFeatures: [FontFeature.tabularFigures()]),
         ),
       );
     },

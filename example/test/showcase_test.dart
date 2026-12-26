@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,19 +17,13 @@ Future<void> _loadFonts() async {
     for (final f in files) {
       final file = File('$dir/$f');
       if (file.existsSync()) {
-        loader.addFont(
-          Future.value(ByteData.sublistView(file.readAsBytesSync())),
-        );
+        loader.addFont(Future.value(ByteData.sublistView(file.readAsBytesSync())));
       }
     }
     await loader.load();
   }
 
-  await load('Roboto', [
-    'roboto-regular.ttf',
-    'roboto-medium.ttf',
-    'roboto-bold.ttf',
-  ]);
+  await load('Roboto', ['roboto-regular.ttf', 'roboto-medium.ttf', 'roboto-bold.ttf']);
   await load('MaterialIcons', ['materialicons-regular.otf']);
 }
 
@@ -37,8 +31,7 @@ Future<void> _shot(WidgetTester tester, String name) async {
   final dir = Platform.environment['NPE_SCREENSHOTS'];
   if (dir == null) return;
   await tester.runAsync(() async {
-    final boundary =
-        _key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+    final boundary = _key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
     final image = await boundary.toImage();
     final data = await image.toByteData(format: ui.ImageByteFormat.png);
     File('$dir/$name.png').writeAsBytesSync(data!.buffer.asUint8List());
@@ -54,17 +47,10 @@ void main() {
     tester.view.physicalSize = const Size(1600, 1000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      RepaintBoundary(key: _key, child: const ShowcaseApp()),
-    );
+    await tester.pumpWidget(RepaintBoundary(key: _key, child: const ShowcaseApp()));
     await tester.pump();
     await _shot(tester, 'app_overview');
-    for (final (label, name) in [
-      ('Automation', 'app_automation'),
-      ('Scientific', 'app_scientific'),
-      ('Vision', 'app_vision'),
-      ('Stress test', 'app_stress'),
-    ]) {
+    for (final (label, name) in [('Automation', 'app_automation'), ('Scientific', 'app_scientific'), ('Vision', 'app_vision'), ('Stress test', 'app_stress')]) {
       await tester.tap(find.text(label).first);
       await tester.pump();
       // Let async engines (image decoding) settle.

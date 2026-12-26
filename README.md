@@ -46,7 +46,7 @@ Requires Flutter ≥ 3.47 / Dart ≥ 3.13.
 ## Quick start
 
 ```dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:node_program_editor/node_program_editor.dart';
 
 final registry = NodeRegistry(definitions: [

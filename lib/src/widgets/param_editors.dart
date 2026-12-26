@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../core/ids.dart';
 import '../core/node.dart';
@@ -50,10 +50,7 @@ class ParamEditorContext {
 }
 
 /// Builds an editor for a parameter type.
-typedef ParamEditorBuilder = Widget Function(
-  BuildContext context,
-  ParamEditorContext ctx,
-);
+typedef ParamEditorBuilder = Widget Function(BuildContext context, ParamEditorContext ctx);
 
 /// Global registry of custom parameter editors, keyed by [ParamType.id].
 /// Registered builders take precedence over the built-in editors.
@@ -61,8 +58,7 @@ abstract final class ParamEditorRegistry {
   static final Map<String, ParamEditorBuilder> _builders = {};
 
   /// Registers [builder] for parameter type [typeId].
-  static void register(String typeId, ParamEditorBuilder builder) =>
-      _builders[typeId] = builder;
+  static void register(String typeId, ParamEditorBuilder builder) => _builders[typeId] = builder;
 
   /// Removes the custom editor of [typeId].
   static void unregister(String typeId) => _builders.remove(typeId);
@@ -139,20 +135,12 @@ class ParamField extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(
-                  ctx.spec.label,
-                  style: t.textTheme.labelLarge,
-                  overflow: TextOverflow.ellipsis,
-                ),
+                child: Text(ctx.spec.label, style: t.textTheme.labelLarge, overflow: TextOverflow.ellipsis),
               ),
               if (ctx.spec.description != null)
                 Tooltip(
                   message: ctx.spec.description!,
-                  child: Icon(
-                    Icons.info_outline,
-                    size: 16,
-                    color: t.colorScheme.outline,
-                  ),
+                  child: Icon(Icons.info_outline, size: 16, color: t.colorScheme.outline),
                 ),
             ],
           ),
@@ -161,12 +149,7 @@ class ParamField extends StatelessWidget {
           if (error != null)
             Padding(
               padding: const EdgeInsets.only(top: 4),
-              child: Text(
-                error!,
-                style: t.textTheme.bodySmall?.copyWith(
-                  color: t.colorScheme.error,
-                ),
-              ),
+              child: Text(error!, style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.error)),
             ),
         ],
       ),
@@ -217,10 +200,7 @@ class _CompactTheme extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final base = Theme.of(context);
-    final scheme = ColorScheme.fromSeed(
-      seedColor: theme.accentColor,
-      brightness: theme.brightness,
-    );
+    final scheme = ColorScheme.fromSeed(seedColor: theme.accentColor, brightness: theme.brightness);
     return Theme(
       data: base.copyWith(
         colorScheme: scheme,
@@ -236,10 +216,7 @@ class _CompactTheme extends StatelessWidget {
           thumbShape: RoundSliderThumbShape(enabledThumbRadius: 6),
           overlayShape: RoundSliderOverlayShape(overlayRadius: 12),
         ),
-        textTheme: base.textTheme.apply(
-          bodyColor: theme.bodyStyle.color,
-          displayColor: theme.bodyStyle.color,
-        ),
+        textTheme: base.textTheme.apply(bodyColor: theme.bodyStyle.color, displayColor: theme.bodyStyle.color),
       ),
       child: DefaultTextStyle.merge(style: theme.bodyStyle, child: child),
     );
@@ -261,14 +238,13 @@ class _InlineLabel extends StatelessWidget {
   );
 }
 
-Widget _compactRow(String label, Widget editor, {double editorWidth = 84}) =>
-    Row(
-      children: [
-        Expanded(child: _InlineLabel(label)),
-        const SizedBox(width: 6),
-        SizedBox(width: editorWidth, child: editor),
-      ],
-    );
+Widget _compactRow(String label, Widget editor, {double editorWidth = 84}) => Row(
+  children: [
+    Expanded(child: _InlineLabel(label)),
+    const SizedBox(width: 6),
+    SizedBox(width: editorWidth, child: editor),
+  ],
+);
 
 String _fmt(num v, int precision) {
   if (v is int) return '$v';
@@ -333,9 +309,7 @@ class NumberField extends StatefulWidget {
 }
 
 class _NumberFieldState extends State<NumberField> {
-  late final TextEditingController _ctl = TextEditingController(
-    text: _fmt(widget.value, widget.precision),
-  );
+  late final TextEditingController _ctl = TextEditingController(text: _fmt(widget.value, widget.precision));
   final FocusNode _focus = FocusNode();
 
   @override
@@ -403,20 +377,10 @@ class _NumberFieldState extends State<NumberField> {
         controller: _ctl,
         focusNode: _focus,
         enabled: widget.enabled,
-        keyboardType: TextInputType.numberWithOptions(
-          decimal: !widget.isInt,
-          signed: true,
-        ),
-        inputFormatters: [
-          FilteringTextInputFormatter.allow(RegExp(r'[0-9eE+\-.,]')),
-        ],
+        keyboardType: TextInputType.numberWithOptions(decimal: !widget.isInt, signed: true),
+        inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9eE+\-.,]'))],
         style: const TextStyle(fontSize: 12),
-        decoration: InputDecoration(
-          isDense: true,
-          prefixText: widget.label,
-          suffixText: widget.unit,
-          border: const OutlineInputBorder(),
-        ),
+        decoration: InputDecoration(isDense: true, prefixText: widget.label, suffixText: widget.unit, border: const OutlineInputBorder()),
         onSubmitted: (_) => _commit(),
       ),
     );
@@ -465,9 +429,7 @@ class _NumberEditor extends StatelessWidget {
       enabled: ctx.enabled,
     );
     if (slider && min != null && max != null && max > min) {
-      final divisions = step != null && step > 0
-          ? ((max - min) / step).round().clamp(1, 1000)
-          : null;
+      final divisions = step != null && step > 0 ? ((max - min) / step).round().clamp(1, 1000) : null;
       final s = Slider(
         value: value.toDouble().clamp(min.toDouble(), max.toDouble()),
         min: min.toDouble(),
@@ -481,10 +443,7 @@ class _NumberEditor extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _InlineLabel(
-              ctx.spec.label,
-              trailing: '${_fmt(value, precision)}${unit ?? ''}',
-            ),
+            _InlineLabel(ctx.spec.label, trailing: '${_fmt(value, precision)}${unit ?? ''}'),
             SizedBox(height: 20, child: s),
           ],
         );
@@ -525,12 +484,7 @@ class _BoolEditor extends StatelessWidget {
 // ---------------------------------------------------------------------------
 
 class _TextEditor extends StatefulWidget {
-  const _TextEditor({
-    required this.ctx,
-    this.multiline = false,
-    this.obscure = false,
-    this.code = false,
-  });
+  const _TextEditor({required this.ctx, this.multiline = false, this.obscure = false, this.code = false});
   final ParamEditorContext ctx;
   final bool multiline;
   final bool obscure;
@@ -541,9 +495,7 @@ class _TextEditor extends StatefulWidget {
 }
 
 class _TextEditorState extends State<_TextEditor> {
-  late final TextEditingController _ctl = TextEditingController(
-    text: widget.ctx.value as String? ?? '',
-  );
+  late final TextEditingController _ctl = TextEditingController(text: widget.ctx.value as String? ?? '');
   bool _reveal = false;
 
   @override
@@ -585,31 +537,19 @@ class _TextEditorState extends State<_TextEditor> {
       style: TextStyle(
         fontSize: 12,
         fontFamily: widget.code ? 'monospace' : null,
-        fontFamilyFallback: widget.code
-            ? const ['Consolas', 'Menlo', 'Courier New']
-            : null,
+        fontFamilyFallback: widget.code ? const ['Consolas', 'Menlo', 'Courier New'] : null,
       ),
       decoration: InputDecoration(
         isDense: true,
-        hintText:
-            hint ??
-            (t is ExpressionParam && t.variables.isNotEmpty
-                ? 'Variables: ${t.variables.join(', ')}'
-                : null),
+        hintText: hint ?? (t is ExpressionParam && t.variables.isNotEmpty ? 'Variables: ${t.variables.join(', ')}' : null),
         border: const OutlineInputBorder(),
         suffixIcon: widget.obscure
-            ? IconButton(
-                iconSize: 16,
-                icon: Icon(_reveal ? Icons.visibility_off : Icons.visibility),
-                onPressed: () => setState(() => _reveal = !_reveal),
-              )
+            ? IconButton(iconSize: 16, icon: Icon(_reveal ? Icons.visibility_off : Icons.visibility), onPressed: () => setState(() => _reveal = !_reveal))
             : null,
       ),
       onChanged: ctx.onChanged,
     );
-    return ctx.compact
-        ? _compactRow(ctx.spec.label, field, editorWidth: 110)
-        : field;
+    return ctx.compact ? _compactRow(ctx.spec.label, field, editorWidth: 110) : field;
   }
 }
 
@@ -622,9 +562,7 @@ class _JsonEditor extends StatefulWidget {
 }
 
 class _JsonEditorState extends State<_JsonEditor> {
-  late final TextEditingController _ctl = TextEditingController(
-    text: const JsonEncoder.withIndent('  ').convert(widget.ctx.value),
-  );
+  late final TextEditingController _ctl = TextEditingController(text: const JsonEncoder.withIndent('  ').convert(widget.ctx.value));
   String? _error;
 
   @override
@@ -636,15 +574,7 @@ class _JsonEditorState extends State<_JsonEditor> {
   @override
   Widget build(BuildContext context) {
     if (widget.ctx.compact) {
-      return _compactRow(
-        widget.ctx.spec.label,
-        Text(
-          jsonEncode(widget.ctx.value),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-        editorWidth: 110,
-      );
+      return _compactRow(widget.ctx.spec.label, Text(jsonEncode(widget.ctx.value), maxLines: 1, overflow: TextOverflow.ellipsis), editorWidth: 110);
     }
     return TextField(
       controller: _ctl,
@@ -652,10 +582,7 @@ class _JsonEditorState extends State<_JsonEditor> {
       minLines: 4,
       maxLines: 12,
       style: const TextStyle(fontSize: 12, fontFamily: 'monospace'),
-      decoration: InputDecoration(
-        border: const OutlineInputBorder(),
-        errorText: _error,
-      ),
+      decoration: InputDecoration(border: const OutlineInputBorder(), errorText: _error),
       onChanged: (text) {
         try {
           final v = text.trim().isEmpty ? null : jsonDecode(text);
@@ -683,10 +610,7 @@ class _EnumEditor extends StatelessWidget {
     final value = ctx.value as String? ?? type.defaultValue;
     if (type.segmented && !ctx.compact) {
       return SegmentedButton<String>(
-        segments: [
-          for (final o in type.options)
-            ButtonSegment(value: o.value, label: Text(o.label)),
-        ],
+        segments: [for (final o in type.options) ButtonSegment(value: o.value, label: Text(o.label))],
         selected: {value},
         showSelectedIcon: false,
         onSelectionChanged: ctx.enabled ? (s) => ctx.onChanged(s.first) : null,
@@ -719,15 +643,7 @@ class _MultiSelectEditor extends StatelessWidget {
   Widget build(BuildContext context) {
     final selected = (ctx.value as List?)?.cast<String>() ?? const <String>[];
     if (ctx.compact) {
-      return _compactRow(
-        ctx.spec.label,
-        Text(
-          selected.isEmpty ? '—' : selected.join(', '),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-        editorWidth: 100,
-      );
+      return _compactRow(ctx.spec.label, Text(selected.isEmpty ? '—' : selected.join(', '), maxLines: 1, overflow: TextOverflow.ellipsis), editorWidth: 100);
     }
     return Wrap(
       spacing: 6,
@@ -737,13 +653,7 @@ class _MultiSelectEditor extends StatelessWidget {
           FilterChip(
             label: Text(o.label),
             selected: selected.contains(o.value),
-            onSelected: ctx.enabled
-                ? (on) => ctx.onChanged(
-                    on
-                        ? [...selected, o.value]
-                        : selected.where((s) => s != o.value).toList(),
-                  )
-                : null,
+            onSelected: ctx.enabled ? (on) => ctx.onChanged(on ? [...selected, o.value] : selected.where((s) => s != o.value).toList()) : null,
           ),
       ],
     );
@@ -777,9 +687,7 @@ class _ColorMapEditor extends StatelessWidget {
               children: [
                 bar(name),
                 const SizedBox(width: 6),
-                Flexible(
-                  child: Text(name, style: const TextStyle(fontSize: 12)),
-                ),
+                Flexible(child: Text(name, style: const TextStyle(fontSize: 12))),
               ],
             ),
           ),
@@ -844,9 +752,7 @@ class _ListEditor extends StatelessWidget {
                 IconButton(
                   visualDensity: VisualDensity.compact,
                   icon: const Icon(Icons.delete_outline, size: 16),
-                  onPressed: !ctx.enabled || items.length <= type.minItems
-                      ? null
-                      : () => ctx.onChanged([...items]..removeAt(i)),
+                  onPressed: !ctx.enabled || items.length <= type.minItems ? null : () => ctx.onChanged([...items]..removeAt(i)),
                 ),
               ],
             ),
@@ -854,9 +760,7 @@ class _ListEditor extends StatelessWidget {
         Align(
           alignment: Alignment.centerLeft,
           child: TextButton.icon(
-            onPressed: ctx.enabled && canAdd
-                ? () => ctx.onChanged([...items, type.itemType.defaultValue])
-                : null,
+            onPressed: ctx.enabled && canAdd ? () => ctx.onChanged([...items, type.itemType.defaultValue]) : null,
             icon: const Icon(Icons.add, size: 16),
             label: const Text('Add item'),
           ),
@@ -873,9 +777,7 @@ class _TableEditor extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final rows =
-        (ctx.value as List?)?.cast<Map<String, Object?>>() ??
-        const <Map<String, Object?>>[];
+    final rows = (ctx.value as List?)?.cast<Map<String, Object?>>() ?? const <Map<String, Object?>>[];
     if (ctx.compact) {
       return _compactRow(ctx.spec.label, Text('${rows.length} rows'));
     }
@@ -925,9 +827,7 @@ class _TableEditor extends StatelessWidget {
                   child: IconButton(
                     visualDensity: VisualDensity.compact,
                     icon: const Icon(Icons.delete_outline, size: 16),
-                    onPressed: ctx.enabled
-                        ? () => ctx.onChanged([...rows]..removeAt(r))
-                        : null,
+                    onPressed: ctx.enabled ? () => ctx.onChanged([...rows]..removeAt(r)) : null,
                   ),
                 ),
               ],
@@ -936,9 +836,7 @@ class _TableEditor extends StatelessWidget {
         Align(
           alignment: Alignment.centerLeft,
           child: TextButton.icon(
-            onPressed: ctx.enabled
-                ? () => ctx.onChanged([...rows, type.emptyRow()])
-                : null,
+            onPressed: ctx.enabled ? () => ctx.onChanged([...rows, type.emptyRow()]) : null,
             icon: const Icon(Icons.add, size: 16),
             label: const Text('Add row'),
           ),
@@ -983,15 +881,11 @@ class _QuantityEditor extends StatelessWidget {
                 child: Text(u, style: const TextStyle(fontSize: 12)),
               ),
           ],
-          onChanged: ctx.enabled
-              ? (u) => ctx.onChanged(q.copyWith(unit: u))
-              : null,
+          onChanged: ctx.enabled ? (u) => ctx.onChanged(q.copyWith(unit: u)) : null,
         ),
       ],
     );
-    return ctx.compact
-        ? _compactRow(ctx.spec.label, row, editorWidth: 120)
-        : row;
+    return ctx.compact ? _compactRow(ctx.spec.label, row, editorWidth: 120) : row;
   }
 }
 
@@ -1003,35 +897,21 @@ class _RangeEditor extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final r = ctx.value as RangeValue? ?? type.defaultValue;
-    final divisions = type.step != null && type.step! > 0
-        ? ((type.max - type.min) / type.step!).round().clamp(1, 1000)
-        : null;
+    final divisions = type.step != null && type.step! > 0 ? ((type.max - type.min) / type.step!).round().clamp(1, 1000) : null;
     final slider = RangeSlider(
-      values: RangeValues(
-        r.start.clamp(type.min, type.max),
-        r.end.clamp(type.min, type.max),
-      ),
+      values: RangeValues(r.start.clamp(type.min, type.max), r.end.clamp(type.min, type.max)),
       min: type.min,
       max: type.max,
       divisions: divisions,
-      labels: RangeLabels(
-        _fmt(r.start, type.precision),
-        _fmt(r.end, type.precision),
-      ),
-      onChanged: ctx.enabled
-          ? (v) => ctx.onChanged(RangeValue(v.start, v.end))
-          : null,
+      labels: RangeLabels(_fmt(r.start, type.precision), _fmt(r.end, type.precision)),
+      onChanged: ctx.enabled ? (v) => ctx.onChanged(RangeValue(v.start, v.end)) : null,
     );
     if (ctx.compact) {
       return Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _InlineLabel(
-            ctx.spec.label,
-            trailing:
-                '${_fmt(r.start, type.precision)} – ${_fmt(r.end, type.precision)}',
-          ),
+          _InlineLabel(ctx.spec.label, trailing: '${_fmt(r.start, type.precision)} – ${_fmt(r.end, type.precision)}'),
           SizedBox(height: 20, child: slider),
         ],
       );
@@ -1049,8 +929,7 @@ class _RangeEditor extends StatelessWidget {
                 max: r.end,
                 label: 'min ',
                 enabled: ctx.enabled,
-                onChanged: (v) =>
-                    ctx.onChanged(RangeValue(v.toDouble(), r.end)),
+                onChanged: (v) => ctx.onChanged(RangeValue(v.toDouble(), r.end)),
               ),
             ),
             const SizedBox(width: 8),
@@ -1062,8 +941,7 @@ class _RangeEditor extends StatelessWidget {
                 max: type.max,
                 label: 'max ',
                 enabled: ctx.enabled,
-                onChanged: (v) =>
-                    ctx.onChanged(RangeValue(r.start, v.toDouble())),
+                onChanged: (v) => ctx.onChanged(RangeValue(r.start, v.toDouble())),
               ),
             ),
           ],
@@ -1107,9 +985,7 @@ class _VectorEditor extends StatelessWidget {
         ],
       ],
     );
-    return ctx.compact
-        ? _compactRow(ctx.spec.label, row, editorWidth: 40.0 * type.dimension)
-        : row;
+    return ctx.compact ? _compactRow(ctx.spec.label, row, editorWidth: 40.0 * type.dimension) : row;
   }
 }
 
@@ -1123,27 +999,15 @@ class _PointEditor extends StatelessWidget {
     final row = Row(
       children: [
         Expanded(
-          child: NumberField(
-            value: p.dx,
-            label: ctx.compact ? null : 'x ',
-            enabled: ctx.enabled,
-            onChanged: (v) => ctx.onChanged(Offset(v.toDouble(), p.dy)),
-          ),
+          child: NumberField(value: p.dx, label: ctx.compact ? null : 'x ', enabled: ctx.enabled, onChanged: (v) => ctx.onChanged(Offset(v.toDouble(), p.dy))),
         ),
         const SizedBox(width: 4),
         Expanded(
-          child: NumberField(
-            value: p.dy,
-            label: ctx.compact ? null : 'y ',
-            enabled: ctx.enabled,
-            onChanged: (v) => ctx.onChanged(Offset(p.dx, v.toDouble())),
-          ),
+          child: NumberField(value: p.dy, label: ctx.compact ? null : 'y ', enabled: ctx.enabled, onChanged: (v) => ctx.onChanged(Offset(p.dx, v.toDouble()))),
         ),
       ],
     );
-    return ctx.compact
-        ? _compactRow(ctx.spec.label, row, editorWidth: 100)
-        : row;
+    return ctx.compact ? _compactRow(ctx.spec.label, row, editorWidth: 100) : row;
   }
 }
 
@@ -1162,17 +1026,9 @@ class _MatrixEditor extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(label),
-        IconButton(
-          visualDensity: VisualDensity.compact,
-          icon: const Icon(Icons.remove, size: 16),
-          onPressed: value > 1 ? () => onChanged(value - 1) : null,
-        ),
+        IconButton(visualDensity: VisualDensity.compact, icon: const Icon(Icons.remove, size: 16), onPressed: value > 1 ? () => onChanged(value - 1) : null),
         Text('$value'),
-        IconButton(
-          visualDensity: VisualDensity.compact,
-          icon: const Icon(Icons.add, size: 16),
-          onPressed: value < 16 ? () => onChanged(value + 1) : null,
-        ),
+        IconButton(visualDensity: VisualDensity.compact, icon: const Icon(Icons.add, size: 16), onPressed: value < 16 ? () => onChanged(value + 1) : null),
       ],
     );
     return Column(
@@ -1182,16 +1038,8 @@ class _MatrixEditor extends StatelessWidget {
           Wrap(
             spacing: 12,
             children: [
-              stepper(
-                'Rows',
-                m.rows,
-                (r) => ctx.onChanged(m.resized(r, m.cols)),
-              ),
-              stepper(
-                'Cols',
-                m.cols,
-                (c) => ctx.onChanged(m.resized(m.rows, c)),
-              ),
+              stepper('Rows', m.rows, (r) => ctx.onChanged(m.resized(r, m.cols))),
+              stepper('Cols', m.cols, (c) => ctx.onChanged(m.resized(m.rows, c))),
             ],
           ),
         SingleChildScrollView(
@@ -1212,9 +1060,7 @@ class _MatrixEditor extends StatelessWidget {
                               value: m.at(r, c),
                               precision: type.precision,
                               enabled: ctx.enabled,
-                              onChanged: (v) => ctx.onChanged(
-                                m.withValue(r, c, v.toDouble()),
-                              ),
+                              onChanged: (v) => ctx.onChanged(m.withValue(r, c, v.toDouble())),
                             ),
                           ),
                         ),
@@ -1237,28 +1083,16 @@ class _CurveEditorField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final pts = (ctx.value as List?)?.cast<Offset>() ?? type.defaultValue;
-    final editor = CurveEditor(
-      points: pts,
-      type: type,
-      enabled: ctx.enabled && !ctx.compact,
-      onChanged: (p) => ctx.onChanged(type.normalize(p)),
-    );
+    final editor = CurveEditor(points: pts, type: type, enabled: ctx.enabled && !ctx.compact, onChanged: (p) => ctx.onChanged(type.normalize(p)));
     if (ctx.compact) {
-      return _compactRow(
-        ctx.spec.label,
-        SizedBox(height: 32, child: editor),
-        editorWidth: 60,
-      );
+      return _compactRow(ctx.spec.label, SizedBox(height: 32, child: editor), editorWidth: 60);
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AspectRatio(aspectRatio: 1.6, child: editor),
         const SizedBox(height: 4),
-        Text(
-          'Drag points to edit, tap to add, double tap to remove.',
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
+        Text('Drag points to edit, tap to add, double tap to remove.', style: Theme.of(context).textTheme.bodySmall),
       ],
     );
   }
@@ -1268,13 +1102,7 @@ class _CurveEditorField extends StatelessWidget {
 /// functions).
 class CurveEditor extends StatefulWidget {
   /// Creates a curve editor.
-  const CurveEditor({
-    super.key,
-    required this.points,
-    required this.type,
-    required this.onChanged,
-    this.enabled = true,
-  });
+  const CurveEditor({super.key, required this.points, required this.type, required this.onChanged, this.enabled = true});
 
   /// Control points (value space).
   final List<Offset> points;
@@ -1298,20 +1126,14 @@ class _CurveEditorState extends State<CurveEditor> {
 
   Offset _toLocal(Offset v, Size s) {
     final t = widget.type;
-    return Offset(
-      (v.dx - t.minX) / (t.maxX - t.minX) * s.width,
-      (1 - (v.dy - t.minY) / (t.maxY - t.minY)) * s.height,
-    );
+    return Offset((v.dx - t.minX) / (t.maxX - t.minX) * s.width, (1 - (v.dy - t.minY) / (t.maxY - t.minY)) * s.height);
   }
 
   Offset _toValue(Offset l, Size s) {
     final t = widget.type;
     return Offset(
       (t.minX + l.dx / s.width * (t.maxX - t.minX)).clamp(t.minX, t.maxX),
-      (t.minY + (1 - l.dy / s.height) * (t.maxY - t.minY)).clamp(
-        t.minY,
-        t.maxY,
-      ),
+      (t.minY + (1 - l.dy / s.height) * (t.maxY - t.minY)).clamp(t.minY, t.maxY),
     );
   }
 
@@ -1334,25 +1156,14 @@ class _CurveEditorState extends State<CurveEditor> {
     return LayoutBuilder(
       builder: (context, cons) {
         final size = cons.biggest;
-        final paint = CustomPaint(
-          size: size,
-          painter: _CurvePainter(
-            widget.points,
-            widget.type,
-            scheme.primary,
-            scheme.outlineVariant,
-            _toLocal,
-          ),
-        );
+        final paint = CustomPaint(size: size, painter: _CurvePainter(widget.points, widget.type, scheme.primary, scheme.outlineVariant, _toLocal));
         if (!widget.enabled) return paint;
         return GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTapUp: (d) {
             final now = d.localPosition;
             final i = _nearest(now, size);
-            if (_lastTap != null &&
-                (now - _lastTap!).distance < 8 &&
-                i != null) {
+            if (_lastTap != null && (now - _lastTap!).distance < 8 && i != null) {
               if (widget.points.length > 2) {
                 widget.onChanged([...widget.points]..removeAt(i));
               }
@@ -1435,8 +1246,7 @@ class _CurvePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_CurvePainter old) =>
-      old.points != points || old.color != color;
+  bool shouldRepaint(_CurvePainter old) => old.points != points || old.color != color;
 }
 
 // ---------------------------------------------------------------------------
@@ -1454,11 +1264,7 @@ class _ColorEditor extends StatelessWidget {
     final swatch = InkWell(
       onTap: ctx.enabled
           ? () async {
-              final picked = await showColorPickerDialog(
-                context,
-                color,
-                alpha: type.alpha,
-              );
+              final picked = await showColorPickerDialog(context, color, alpha: type.alpha);
               if (picked != null) ctx.onChanged(picked);
             }
           : null,
@@ -1474,27 +1280,16 @@ class _ColorEditor extends StatelessWidget {
             ? null
             : Text(
                 '#${color.toARGB32().toRadixString(16).padLeft(8, '0').toUpperCase()}',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: color.computeLuminance() > 0.5
-                      ? Colors.black
-                      : Colors.white,
-                ),
+                style: TextStyle(fontSize: 12, color: color.computeLuminance() > 0.5 ? Colors.black : Colors.white),
               ),
       ),
     );
-    return ctx.compact
-        ? _compactRow(ctx.spec.label, swatch, editorWidth: 48)
-        : swatch;
+    return ctx.compact ? _compactRow(ctx.spec.label, swatch, editorWidth: 48) : swatch;
   }
 }
 
 /// Shows an HSV color picker; returns the picked color or null.
-Future<Color?> showColorPickerDialog(
-  BuildContext context,
-  Color initial, {
-  bool alpha = true,
-}) {
+Future<Color?> showColorPickerDialog(BuildContext context, Color initial, {bool alpha = true}) {
   var current = initial;
   return showDialog<Color>(
     context: context,
@@ -1502,21 +1297,11 @@ Future<Color?> showColorPickerDialog(
       title: const Text('Pick a color'),
       content: SizedBox(
         width: 300,
-        child: HsvColorPicker(
-          initial: initial,
-          alpha: alpha,
-          onChanged: (c) => current = c,
-        ),
+        child: HsvColorPicker(initial: initial, alpha: alpha, onChanged: (c) => current = c),
       ),
       actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.pop(context, current),
-          child: const Text('Select'),
-        ),
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+        FilledButton(onPressed: () => Navigator.pop(context, current), child: const Text('Select')),
       ],
     ),
   );
@@ -1526,12 +1311,7 @@ Future<Color?> showColorPickerDialog(
 /// alpha sliders, hex field and swatches).
 class HsvColorPicker extends StatefulWidget {
   /// Creates a picker.
-  const HsvColorPicker({
-    super.key,
-    required this.initial,
-    required this.onChanged,
-    this.alpha = true,
-  });
+  const HsvColorPicker({super.key, required this.initial, required this.onChanged, this.alpha = true});
 
   /// Initial color.
   final Color initial;
@@ -1565,8 +1345,7 @@ class _HsvColorPickerState extends State<HsvColorPicker> {
     Color(0xFFFFFFFF),
   ];
 
-  String _hexOf() =>
-      _hsv.toColor().toARGB32().toRadixString(16).padLeft(8, '0').toUpperCase();
+  String _hexOf() => _hsv.toColor().toARGB32().toRadixString(16).padLeft(8, '0').toUpperCase();
 
   void _set(HSVColor c, {bool updateHex = true}) {
     setState(() => _hsv = c);
@@ -1589,11 +1368,7 @@ class _HsvColorPickerState extends State<HsvColorPicker> {
           aspectRatio: 1.5,
           child: LayoutBuilder(
             builder: (context, c) {
-              void pick(Offset p) => _set(
-                _hsv
-                    .withSaturation((p.dx / c.maxWidth).clamp(0.0, 1.0))
-                    .withValue(1 - (p.dy / c.maxHeight).clamp(0.0, 1.0)),
-              );
+              void pick(Offset p) => _set(_hsv.withSaturation((p.dx / c.maxWidth).clamp(0.0, 1.0)).withValue(1 - (p.dy / c.maxHeight).clamp(0.0, 1.0)));
               return GestureDetector(
                 onPanDown: (d) => pick(d.localPosition),
                 onPanUpdate: (d) => pick(d.localPosition),
@@ -1605,20 +1380,14 @@ class _HsvColorPickerState extends State<HsvColorPicker> {
         const SizedBox(height: 8),
         _GradientSlider(
           value: _hsv.hue / 360,
-          colors: [
-            for (var h = 0; h <= 360; h += 60)
-              HSVColor.fromAHSV(1, h.toDouble(), 1, 1).toColor(),
-          ],
+          colors: [for (var h = 0; h <= 360; h += 60) HSVColor.fromAHSV(1, h.toDouble(), 1, 1).toColor()],
           onChanged: (v) => _set(_hsv.withHue(v * 360)),
         ),
         if (widget.alpha) ...[
           const SizedBox(height: 8),
           _GradientSlider(
             value: _hsv.alpha,
-            colors: [
-              _hsv.toColor().withValues(alpha: 0),
-              _hsv.toColor().withValues(alpha: 1),
-            ],
+            colors: [_hsv.toColor().withValues(alpha: 0), _hsv.toColor().withValues(alpha: 1)],
             onChanged: (v) => _set(_hsv.withAlpha(v)),
           ),
         ],
@@ -1631,20 +1400,14 @@ class _HsvColorPickerState extends State<HsvColorPicker> {
               decoration: BoxDecoration(
                 color: _hsv.toColor(),
                 borderRadius: BorderRadius.circular(4),
-                border: Border.all(
-                  color: Theme.of(context).colorScheme.outline,
-                ),
+                border: Border.all(color: Theme.of(context).colorScheme.outline),
               ),
             ),
             const SizedBox(width: 8),
             Expanded(
               child: TextField(
                 controller: _hex,
-                decoration: const InputDecoration(
-                  isDense: true,
-                  prefixText: '#',
-                  border: OutlineInputBorder(),
-                ),
+                decoration: const InputDecoration(isDense: true, prefixText: '#', border: OutlineInputBorder()),
                 onSubmitted: (t) {
                   var hex = t.replaceAll('#', '');
                   if (hex.length == 6) hex = 'FF$hex';
@@ -1693,16 +1456,7 @@ class _SvPainter extends CustomPainter {
     canvas
       ..save()
       ..clipRRect(rrect)
-      ..drawRect(
-        rect,
-        Paint()
-          ..shader = LinearGradient(
-            colors: [
-              Colors.white,
-              HSVColor.fromAHSV(1, hsv.hue, 1, 1).toColor(),
-            ],
-          ).createShader(rect),
-      )
+      ..drawRect(rect, Paint()..shader = LinearGradient(colors: [Colors.white, HSVColor.fromAHSV(1, hsv.hue, 1, 1).toColor()]).createShader(rect))
       ..drawRect(
         rect,
         Paint()
@@ -1713,10 +1467,7 @@ class _SvPainter extends CustomPainter {
           ).createShader(rect),
       )
       ..restore();
-    final p = Offset(
-      hsv.saturation * size.width,
-      (1 - hsv.value) * size.height,
-    );
+    final p = Offset(hsv.saturation * size.width, (1 - hsv.value) * size.height);
     canvas
       ..drawCircle(
         p,
@@ -1740,11 +1491,7 @@ class _SvPainter extends CustomPainter {
 }
 
 class _GradientSlider extends StatelessWidget {
-  const _GradientSlider({
-    required this.value,
-    required this.colors,
-    required this.onChanged,
-  });
+  const _GradientSlider({required this.value, required this.colors, required this.onChanged});
   final double value;
   final List<Color> colors;
   final ValueChanged<double> onChanged;
@@ -1782,9 +1529,7 @@ class _GradientSlider extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(3),
-                      boxShadow: const [
-                        BoxShadow(color: Colors.black38, blurRadius: 2),
-                      ],
+                      boxShadow: const [BoxShadow(color: Colors.black38, blurRadius: 2)],
                     ),
                   ),
                 ),
@@ -1808,14 +1553,9 @@ class _ImageEditor extends StatelessWidget {
     final provider = ref == null ? null : ctx.services.resolveImage(ref);
     final pick = ctx.services.pickImage;
     final preview = Container(
-      decoration: BoxDecoration(
-        color: Colors.black12,
-        borderRadius: BorderRadius.circular(4),
-      ),
+      decoration: BoxDecoration(color: Colors.black12, borderRadius: BorderRadius.circular(4)),
       clipBehavior: Clip.antiAlias,
-      child: provider == null
-          ? const Center(child: Icon(Icons.image_outlined, size: 18))
-          : Image(image: provider, fit: BoxFit.contain, gaplessPlayback: true),
+      child: provider == null ? const Center(child: Icon(Icons.image_outlined, size: 18)) : Image(image: provider, fit: BoxFit.contain, gaplessPlayback: true),
     );
     final button = IconButton(
       visualDensity: VisualDensity.compact,
@@ -1843,20 +1583,13 @@ class _ImageEditor extends StatelessWidget {
         AspectRatio(aspectRatio: 16 / 9, child: preview),
         Row(
           children: [
-            Expanded(
-              child: Text(
-                ref?.name ?? ref?.uri ?? 'No image',
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
+            Expanded(child: Text(ref?.name ?? ref?.uri ?? 'No image', overflow: TextOverflow.ellipsis)),
             button,
             IconButton(
               visualDensity: VisualDensity.compact,
               tooltip: 'Clear',
               icon: const Icon(Icons.clear, size: 16),
-              onPressed: ctx.enabled && ref != null
-                  ? () => ctx.onChanged(null)
-                  : null,
+              onPressed: ctx.enabled && ref != null ? () => ctx.onChanged(null) : null,
             ),
           ],
         ),
@@ -1885,27 +1618,21 @@ class _RoiEditorField extends StatelessWidget {
       );
     }
     void emit(Roi v) => ctx.onChanged(type.normalize(v));
-    Widget num(String label, double value, Rect Function(double v) apply) =>
-        Expanded(
-          child: NumberField(
-            value: value,
-            precision: 0,
-            label: '$label ',
-            enabled: ctx.enabled,
-            onChanged: (v) => emit(roi.copyWith(rect: apply(v.toDouble()))),
-          ),
-        );
+    Widget num(String label, double value, Rect Function(double v) apply) => Expanded(
+      child: NumberField(
+        value: value,
+        precision: 0,
+        label: '$label ',
+        enabled: ctx.enabled,
+        onChanged: (v) => emit(roi.copyWith(rect: apply(v.toDouble()))),
+      ),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AspectRatio(
           aspectRatio: type.frame.width / type.frame.height,
-          child: RoiEditor(
-            roi: roi,
-            frame: type.frame,
-            enabled: ctx.enabled,
-            onChanged: emit,
-          ),
+          child: RoiEditor(roi: roi, frame: type.frame, enabled: ctx.enabled, onChanged: emit),
         ),
         const SizedBox(height: 6),
         Row(
@@ -1928,9 +1655,7 @@ class _RoiEditorField extends StatelessWidget {
                   value: roi.angle.clamp(-math.pi, math.pi),
                   min: -math.pi,
                   max: math.pi,
-                  onChanged: ctx.enabled
-                      ? (a) => emit(roi.copyWith(angle: a))
-                      : null,
+                  onChanged: ctx.enabled ? (a) => emit(roi.copyWith(angle: a)) : null,
                 ),
               ),
               Text('${(roi.angle * 180 / math.pi).round()}°'),
@@ -1938,14 +1663,9 @@ class _RoiEditorField extends StatelessWidget {
           ),
         if (type.shapes.length > 1)
           SegmentedButton<RoiShape>(
-            segments: [
-              for (final s in type.shapes)
-                ButtonSegment(value: s, label: Text(s.name)),
-            ],
+            segments: [for (final s in type.shapes) ButtonSegment(value: s, label: Text(s.name))],
             selected: {roi.shape},
-            onSelectionChanged: ctx.enabled
-                ? (s) => emit(roi.copyWith(shape: s.first))
-                : null,
+            onSelectionChanged: ctx.enabled ? (s) => emit(roi.copyWith(shape: s.first)) : null,
           ),
       ],
     );
@@ -1955,14 +1675,7 @@ class _RoiEditorField extends StatelessWidget {
 /// Drag-to-edit region of interest over a reference frame.
 class RoiEditor extends StatefulWidget {
   /// Creates the editor.
-  const RoiEditor({
-    super.key,
-    required this.roi,
-    required this.frame,
-    required this.onChanged,
-    this.enabled = true,
-    this.background,
-  });
+  const RoiEditor({super.key, required this.roi, required this.frame, required this.onChanged, this.enabled = true, this.background});
 
   /// Current region (frame coordinates).
   final Roi roi;
@@ -1996,12 +1709,7 @@ class _RoiEditorState extends State<RoiEditor> {
         final sx = c.maxWidth / widget.frame.width;
         final sy = c.maxHeight / widget.frame.height;
         final r = widget.roi.rect;
-        final local = Rect.fromLTRB(
-          r.left * sx,
-          r.top * sy,
-          r.right * sx,
-          r.bottom * sy,
-        );
+        final local = Rect.fromLTRB(r.left * sx, r.top * sy, r.right * sx, r.bottom * sy);
         return GestureDetector(
           onPanStart: widget.enabled
               ? (d) {
@@ -2021,10 +1729,7 @@ class _RoiEditorState extends State<RoiEditor> {
               ? (d) {
                   final start = _start, origin = _origin;
                   if (start == null || origin == null) return;
-                  final p = Offset(
-                    d.localPosition.dx / sx,
-                    d.localPosition.dy / sy,
-                  );
+                  final p = Offset(d.localPosition.dx / sx, d.localPosition.dy / sy);
                   final delta = p - origin;
                   final Rect next = switch (_mode) {
                     1 => start.shift(delta),
@@ -2043,22 +1748,9 @@ class _RoiEditorState extends State<RoiEditor> {
           child: Container(
             decoration: BoxDecoration(
               color: Colors.black,
-              image: widget.background == null
-                  ? null
-                  : DecorationImage(
-                      image: widget.background!,
-                      fit: BoxFit.fill,
-                    ),
+              image: widget.background == null ? null : DecorationImage(image: widget.background!, fit: BoxFit.fill),
             ),
-            child: CustomPaint(
-              size: c.biggest,
-              painter: _RoiPainter(
-                local,
-                widget.roi.angle,
-                widget.roi.shape,
-                scheme.primary,
-              ),
-            ),
+            child: CustomPaint(size: c.biggest, painter: _RoiPainter(local, widget.roi.angle, widget.roi.shape, scheme.primary)),
           ),
         );
       },
@@ -2080,16 +1772,8 @@ class _RoiPainter extends CustomPainter {
       ..strokeWidth = 0.5;
     for (var i = 1; i < 8; i++) {
       canvas
-        ..drawLine(
-          Offset(size.width * i / 8, 0),
-          Offset(size.width * i / 8, size.height),
-          grid,
-        )
-        ..drawLine(
-          Offset(0, size.height * i / 8),
-          Offset(size.width, size.height * i / 8),
-          grid,
-        );
+        ..drawLine(Offset(size.width * i / 8, 0), Offset(size.width * i / 8, size.height), grid)
+        ..drawLine(Offset(0, size.height * i / 8), Offset(size.width, size.height * i / 8), grid);
     }
     canvas
       ..save()
@@ -2111,16 +1795,12 @@ class _RoiPainter extends CustomPainter {
         ..drawRect(rect, stroke);
     }
     canvas
-      ..drawRect(
-        Rect.fromCenter(center: rect.bottomRight, width: 10, height: 10),
-        Paint()..color = color,
-      )
+      ..drawRect(Rect.fromCenter(center: rect.bottomRight, width: 10, height: 10), Paint()..color = color)
       ..restore();
   }
 
   @override
-  bool shouldRepaint(_RoiPainter old) =>
-      old.rect != rect || old.angle != angle || old.shape != shape;
+  bool shouldRepaint(_RoiPainter old) => old.rect != rect || old.angle != angle || old.shape != shape;
 }
 
 // ---------------------------------------------------------------------------
@@ -2137,9 +1817,7 @@ class _FileEditor extends StatefulWidget {
 }
 
 class _FileEditorState extends State<_FileEditor> {
-  late final TextEditingController _ctl = TextEditingController(
-    text: widget.ctx.value as String? ?? '',
-  );
+  late final TextEditingController _ctl = TextEditingController(text: widget.ctx.value as String? ?? '');
 
   @override
   void didUpdateWidget(_FileEditor old) {
@@ -2165,16 +1843,10 @@ class _FileEditorState extends State<_FileEditor> {
       decoration: InputDecoration(
         isDense: true,
         border: const OutlineInputBorder(),
-        hintText: widget.type.extensions.isEmpty
-            ? null
-            : widget.type.extensions.map((e) => '*.$e').join(' '),
+        hintText: widget.type.extensions.isEmpty ? null : widget.type.extensions.map((e) => '*.$e').join(' '),
         suffixIcon: IconButton(
           iconSize: 16,
-          icon: Icon(
-            widget.type.mode == FilePickMode.directory
-                ? Icons.folder_open
-                : Icons.insert_drive_file_outlined,
-          ),
+          icon: Icon(widget.type.mode == FilePickMode.directory ? Icons.folder_open : Icons.insert_drive_file_outlined),
           onPressed: ctx.enabled && pick != null
               ? () async {
                   final p = await pick(context, widget.type);
@@ -2185,9 +1857,7 @@ class _FileEditorState extends State<_FileEditor> {
       ),
       onChanged: ctx.onChanged,
     );
-    return ctx.compact
-        ? _compactRow(ctx.spec.label, field, editorWidth: 120)
-        : field;
+    return ctx.compact ? _compactRow(ctx.spec.label, field, editorWidth: 120) : field;
   }
 }
 
@@ -2208,45 +1878,26 @@ class _DateTimeEditor extends StatelessWidget {
       DateTimeMode.dateTime => '$date $time',
     };
     final button = OutlinedButton(
-      style: OutlinedButton.styleFrom(
-        visualDensity: VisualDensity.compact,
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-      ),
+      style: OutlinedButton.styleFrom(visualDensity: VisualDensity.compact, padding: const EdgeInsets.symmetric(horizontal: 8)),
       onPressed: ctx.enabled
           ? () async {
               var result = v;
               if (type.mode != DateTimeMode.time) {
-                final d = await showDatePicker(
-                  context: context,
-                  initialDate: v,
-                  firstDate: DateTime(1970),
-                  lastDate: DateTime(2200),
-                );
+                final d = await showDatePicker(context: context, initialDate: v, firstDate: DateTime(1970), lastDate: DateTime(2200));
                 if (d == null) return;
                 result = DateTime(d.year, d.month, d.day, v.hour, v.minute);
               }
               if (type.mode != DateTimeMode.date && context.mounted) {
-                final t = await showTimePicker(
-                  context: context,
-                  initialTime: TimeOfDay.fromDateTime(v),
-                );
+                final t = await showTimePicker(context: context, initialTime: TimeOfDay.fromDateTime(v));
                 if (t == null) return;
-                result = DateTime(
-                  result.year,
-                  result.month,
-                  result.day,
-                  t.hour,
-                  t.minute,
-                );
+                result = DateTime(result.year, result.month, result.day, t.hour, t.minute);
               }
               ctx.onChanged(result);
             }
           : null,
       child: Text(label, style: const TextStyle(fontSize: 12)),
     );
-    return ctx.compact
-        ? _compactRow(ctx.spec.label, button, editorWidth: 120)
-        : Align(alignment: Alignment.centerLeft, child: button);
+    return ctx.compact ? _compactRow(ctx.spec.label, button, editorWidth: 120) : Align(alignment: Alignment.centerLeft, child: button);
   }
 }
 
@@ -2261,9 +1912,7 @@ class _TriggerEditor extends StatelessWidget {
     final node = ctx.node;
     return FilledButton.tonalIcon(
       style: FilledButton.styleFrom(visualDensity: VisualDensity.compact),
-      onPressed: ctx.enabled && trigger != null && node != null
-          ? () => trigger(node, ctx.spec.name)
-          : null,
+      onPressed: ctx.enabled && trigger != null && node != null ? () => trigger(node, ctx.spec.name) : null,
       icon: const Icon(Icons.play_arrow, size: 16),
       label: Text(type.buttonLabel),
     );
@@ -2275,7 +1924,6 @@ class _FallbackEditor extends StatelessWidget {
   final ParamEditorContext ctx;
 
   @override
-  Widget build(BuildContext context) => ctx.compact
-      ? _compactRow(ctx.spec.label, Text('${ctx.value}'))
-      : Text('${ctx.value}  (no editor for "${ctx.type.id}")');
+  Widget build(BuildContext context) =>
+      ctx.compact ? _compactRow(ctx.spec.label, Text('${ctx.value}')) : Text('${ctx.value}  (no editor for "${ctx.type.id}")');
 }

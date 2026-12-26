@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:node_program_editor/node_program_editor.dart';
 
 import 'automation/automation_page.dart';
@@ -27,23 +27,11 @@ class _ShowcaseAppState extends State<ShowcaseApp> {
       title: 'node_program_editor — showcase',
       debugShowCheckedModeBanner: false,
       themeMode: _mode,
-      theme: ThemeData(
-        colorSchemeSeed: _seed,
-        brightness: Brightness.light,
-        extensions: [NodeEditorThemeData.light()],
-      ),
-      darkTheme: ThemeData(
-        colorSchemeSeed: _seed,
-        brightness: Brightness.dark,
-        extensions: [NodeEditorThemeData.dark()],
-      ),
+      theme: ThemeData(colorSchemeSeed: _seed, brightness: Brightness.light, extensions: [NodeEditorThemeData.light()]),
+      darkTheme: ThemeData(colorSchemeSeed: _seed, brightness: Brightness.dark, extensions: [NodeEditorThemeData.dark()]),
       home: ShowcaseShell(
         dark: _mode == ThemeMode.dark,
-        onToggleTheme: () => setState(
-          () => _mode = _mode == ThemeMode.dark
-              ? ThemeMode.light
-              : ThemeMode.dark,
-        ),
+        onToggleTheme: () => setState(() => _mode = _mode == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark),
       ),
     );
   }
@@ -57,11 +45,7 @@ class _Destination {
 }
 
 class ShowcaseShell extends StatefulWidget {
-  const ShowcaseShell({
-    super.key,
-    required this.dark,
-    required this.onToggleTheme,
-  });
+  const ShowcaseShell({super.key, required this.dark, required this.onToggleTheme});
   final bool dark;
   final VoidCallback onToggleTheme;
 
@@ -74,17 +58,9 @@ class _ShowcaseShellState extends State<ShowcaseShell> {
   final Map<int, Widget> _pages = {};
 
   late final List<_Destination> _destinations = [
-    _Destination(
-      'Overview',
-      Icons.home_outlined,
-      (_) => OverviewPage(onOpen: _open),
-    ),
+    _Destination('Overview', Icons.home_outlined, (_) => OverviewPage(onOpen: _open)),
     _Destination('Automation', Icons.bolt, (_) => const AutomationPage()),
-    _Destination(
-      'Scientific',
-      Icons.science_outlined,
-      (_) => const ScientificPage(),
-    ),
+    _Destination('Scientific', Icons.science_outlined, (_) => const ScientificPage()),
     _Destination('Vision', Icons.camera_outlined, (_) => const VisionPage()),
     _Destination('Stress test', Icons.speed, (_) => const StressPage()),
   ];
@@ -106,12 +82,7 @@ class _ShowcaseShellState extends State<ShowcaseShell> {
             onDestinationSelected: _open,
             leading: Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),
-              child: wide
-                  ? const Text(
-                      'node_program_editor',
-                      style: TextStyle(fontWeight: FontWeight.w700),
-                    )
-                  : const Icon(Icons.hub),
+              child: wide ? const Text('node_program_editor', style: TextStyle(fontWeight: FontWeight.w700)) : const Icon(Icons.hub),
             ),
             trailing: Expanded(
               child: Align(
@@ -120,31 +91,17 @@ class _ShowcaseShellState extends State<ShowcaseShell> {
                   padding: const EdgeInsets.only(bottom: 16),
                   child: IconButton(
                     tooltip: widget.dark ? 'Light theme' : 'Dark theme',
-                    icon: Icon(
-                      widget.dark ? Icons.light_mode : Icons.dark_mode,
-                    ),
+                    icon: Icon(widget.dark ? Icons.light_mode : Icons.dark_mode),
                     onPressed: widget.onToggleTheme,
                   ),
                 ),
               ),
             ),
-            destinations: [
-              for (final d in _destinations)
-                NavigationRailDestination(
-                  icon: Icon(d.icon),
-                  label: Text(d.label),
-                ),
-            ],
+            destinations: [for (final d in _destinations) NavigationRailDestination(icon: Icon(d.icon), label: Text(d.label))],
           ),
           const VerticalDivider(width: 1),
           Expanded(
-            child: IndexedStack(
-              index: _index,
-              children: [
-                for (var i = 0; i < _destinations.length; i++)
-                  _pages[i] ?? const SizedBox.shrink(),
-              ],
-            ),
+            child: IndexedStack(index: _index, children: [for (var i = 0; i < _destinations.length; i++) _pages[i] ?? const SizedBox.shrink()]),
           ),
         ],
       ),
@@ -159,36 +116,31 @@ class OverviewPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context);
-    Widget card(int index, IconData icon, String title, String text) =>
-        SizedBox(
-          width: 330,
-          child: Card(
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: () => onOpen(index),
-              child: Padding(
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(icon, size: 32, color: t.colorScheme.primary),
-                    const SizedBox(height: 12),
-                    Text(title, style: t.textTheme.titleLarge),
-                    const SizedBox(height: 8),
-                    Text(text, style: t.textTheme.bodyMedium),
-                    const SizedBox(height: 12),
-                    Text(
-                      'Open →',
-                      style: TextStyle(color: t.colorScheme.primary),
-                    ),
-                  ],
-                ),
-              ),
+    Widget card(int index, IconData icon, String title, String text) => SizedBox(
+      width: 330,
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => onOpen(index),
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(icon, size: 32, color: t.colorScheme.primary),
+                const SizedBox(height: 12),
+                Text(title, style: t.textTheme.titleLarge),
+                const SizedBox(height: 8),
+                Text(text, style: t.textTheme.bodyMedium),
+                const SizedBox(height: 12),
+                Text('Open →', style: TextStyle(color: t.colorScheme.primary)),
+              ],
             ),
           ),
-        );
-    Widget feature(IconData icon, String text) =>
-        Chip(avatar: Icon(icon, size: 16), label: Text(text));
+        ),
+      ),
+    );
+    Widget feature(IconData icon, String text) => Chip(avatar: Icon(icon, size: 16), label: Text(text));
     return SingleChildScrollView(
       padding: const EdgeInsets.all(32),
       child: Center(
@@ -214,10 +166,7 @@ class OverviewPage extends StatelessWidget {
                   feature(Icons.bolt, 'Shader grid & animated links'),
                   feature(Icons.layers, 'Viewport culling + LOD'),
                   feature(Icons.undo, 'Undo / redo'),
-                  feature(
-                    Icons.account_tree_outlined,
-                    'Super nodes (functions)',
-                  ),
+                  feature(Icons.account_tree_outlined, 'Super nodes (functions)'),
                   feature(Icons.tune, '25 parameter types'),
                   feature(Icons.route, 'Bezier, step, orthogonal, waypoints'),
                   feature(Icons.save_outlined, 'Design + logic files'),
@@ -268,10 +217,7 @@ class OverviewPage extends StatelessWidget {
                 '• Document → Export shows the separate design and logic JSON files.',
               ),
               const SizedBox(height: 24),
-              SelectableText(
-                'Documentation and source: $repoUrl',
-                style: TextStyle(color: t.colorScheme.primary),
-              ),
+              SelectableText('Documentation and source: $repoUrl', style: TextStyle(color: t.colorScheme.primary)),
             ],
           ),
         ),

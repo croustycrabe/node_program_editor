@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
 
 /// Frames-per-second counter based on a ticker (works on every platform,
@@ -13,8 +13,7 @@ class FpsMeter extends StatefulWidget {
   State<FpsMeter> createState() => _FpsMeterState();
 }
 
-class _FpsMeterState extends State<FpsMeter>
-    with SingleTickerProviderStateMixin {
+class _FpsMeterState extends State<FpsMeter> with SingleTickerProviderStateMixin {
   late final Ticker _ticker = createTicker(_tick)..start();
   Duration _windowStart = Duration.zero;
   Duration _last = Duration.zero;
@@ -48,33 +47,20 @@ class _FpsMeterState extends State<FpsMeter>
 
   @override
   Widget build(BuildContext context) {
-    final color = _fps >= 55
-        ? Colors.greenAccent
-        : (_fps >= 30 ? Colors.amberAccent : Colors.redAccent);
+    final color = _fps >= 55 ? Colors.greenAccent : (_fps >= 30 ? Colors.amberAccent : Colors.redAccent);
     return IgnorePointer(
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(
-          color: Colors.black.withValues(alpha: 0.75),
-          borderRadius: BorderRadius.circular(8),
-        ),
+        decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.75), borderRadius: BorderRadius.circular(8)),
         child: DefaultTextStyle(
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 12,
-            fontFamily: 'monospace',
-          ),
+          style: const TextStyle(color: Colors.white, fontSize: 12, fontFamily: 'monospace'),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
                 '${_fps.toStringAsFixed(0)} FPS',
-                style: TextStyle(
-                  color: color,
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(color: color, fontSize: 16, fontWeight: FontWeight.bold),
               ),
               Text('worst frame ${_worstMs.toStringAsFixed(1)} ms'),
               ...?widget.extra?.call().map(Text.new),

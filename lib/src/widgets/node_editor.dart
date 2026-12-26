@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../core/controller.dart';
 import '../render/node_layer.dart';
@@ -156,15 +156,7 @@ class NodeEditor extends StatelessWidget {
               alignment: Alignment.topCenter,
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
-                child:
-                    toolbar ??
-                    NodeToolbar(
-                      controller: controller,
-                      theme: theme,
-                      items: toolbarItems,
-                      customItems: customToolbarItems,
-                      onSave: onSave,
-                    ),
+                child: toolbar ?? NodeToolbar(controller: controller, theme: theme, items: toolbarItems, customItems: customToolbarItems, onSave: onSave),
               ),
             ),
           ),
@@ -178,12 +170,7 @@ class NodeEditor extends StatelessWidget {
           Positioned(
             right: 12,
             bottom: 12,
-            child: NodeMiniMap(
-              controller: controller,
-              theme: theme,
-              width: minimapSize.width,
-              height: minimapSize.height,
-            ),
+            child: NodeMiniMap(controller: controller, theme: theme, width: minimapSize.width, height: minimapSize.height),
           ),
         ...overlays,
       ],
@@ -194,22 +181,11 @@ class NodeEditor extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           border: Border(
-            left: palettePosition == PalettePosition.right
-                ? BorderSide(color: theme.panelBorderColor)
-                : BorderSide.none,
-            right: palettePosition == PalettePosition.left
-                ? BorderSide(color: theme.panelBorderColor)
-                : BorderSide.none,
+            left: palettePosition == PalettePosition.right ? BorderSide(color: theme.panelBorderColor) : BorderSide.none,
+            right: palettePosition == PalettePosition.left ? BorderSide(color: theme.panelBorderColor) : BorderSide.none,
           ),
         ),
-        child:
-            palette ??
-            NodePalette(
-              controller: controller,
-              theme: theme,
-              mode: paletteMode,
-              layout: paletteLayout,
-            ),
+        child: palette ?? NodePalette(controller: controller, theme: theme, mode: paletteMode, layout: paletteLayout),
       ),
     );
     return Row(
