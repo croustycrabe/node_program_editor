@@ -8,7 +8,7 @@ web. The package gives you the engine — canvas, nodes, ports, links,
 interactions, panels, undo/redo and serialization — and you decide what the
 nodes look like and what they do.
 
-- **Zero dependencies** (Flutter SDK only).
+- **One package dependency**: `material_ui` (in addition to the Flutter SDK).
 - **Built for big graphs**: spatial index culling, a node layer that pans and
   zooms with a single layer transform (no rebuild, no relayout), and a
   level-of-detail renderer that draws tens of thousands of nodes in one
